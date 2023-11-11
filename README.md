@@ -1,93 +1,201 @@
-# XapiProgress
+# XapiProgress Plugin
 
+[TOC]
 
+## About
 
-## Getting started
+Das XapiProgress-Plugin sendet Daten an einen LRS (Learning Record Store). Ausgangspunkte können Daten aus (optional erweiterten) ILIAS-Events und Daten aus der Nutzung von (auch über den Seiten-Editor) eingebundenen H5P-Objekten sein.
+Zu den Events, auf die das Plugin reagiert, zählen beispielsweise Statusaktualisierungen von ILIAS-Objekten mit Lernfortschritt, wie z.B. Kurse und darin enthaltene Lernmodule.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Es wird empfohlen, die vom Plugin erfassten Daten pseudonymisiert an den LRS zu übersenden. Die erforderlichen Einstellungen finden Sie unter 'Administration' -> 'xAPI/cmi5' -> 'LRS-Typen'.
+Eine Rückreferenzierung von den im LRS gespeicherten Daten zum Anwender ist dann ausschließlich durch die ILIAS-Installation möglich. Hierzu dient das Plugin `LrsDashboard`.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Sofern das Plugin nicht in den ILIAS-Nutzungsbestimmungen berücksichtigt wird, wird empfohlen, ergänzend das Plugin `Lp2LrsPrivacy` ab Version 1.2 zu installieren. Hiermit können Kurs-Nutzende selbst entscheiden, ob Daten über das XapiProgress-Plugin an einen LRS gesendet werden. 
 
-## Add your files
+## Features
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+Folgende ILIAS-Objekte können u. A. erfasst werden:
+
+- Kurs
+- Test
+- Lernmodul
+
+Darüber hinaus können z. B. ILIAS-Lernmodule auch externe H5P-Libraries enthalten, für die ebenfalls Benutzer-Interaktionen erfasst werden können. 
+
+Eine Klassifizierung erfasster Daten erfolgt beispielsweise nach
+
+- Interacted
+
+- Answered
+
+- Completed
+
+Folgende Informationen können in xAPI-Statements (Datensätze im JSON-Format) enthalten sein:
+
+- Information über das ILIAS-Objekt (ID, Typ, Pfad, Titel, Keywords)
+- Speicher-Datum & -Zeit, eindeutige ID  des Statements im LRS
+- Benutzerdaten (Pseudonymisierung empfohlen), Ergebnisse und Lernerfolgstatus
+
+# Systemanforderungen
+
+- PHP 7.4
+- MySQL 5.7
+- ILIAS 8.x
+- aktivierter ILIAS Soap-Server
+- LRS (empfohlen: LearningLocker)
+
+# Installation
+
+Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/ukohnle/XapiProgress.git
-git branch -M main
-git push -uf origin main
+mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/Cron/CronHook
+cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/Cron/CronHook
+git clone https://github.com/internetlehrer/XapiProgress.git XapiProgress
 ```
 
-## Integrate with your tools
+Melden Sie sich anschließend mit Ihrem Webbrowser als Systemadministrator bei Ihrer ILIAS-Installation an. Navigieren Sie dann zur Plugin-Administration unter dem Pfad:
 
-- [ ] [Set up project integrations](https://gitlab.com/ukohnle/XapiProgress/-/settings/integrations)
+ `Administration > ILIAS erweitern > Plugins` 
 
-## Collaborate with your team
+In der Plugin-Übersicht finden Sie den Eintrag XapiProgress. Klicken Sie in der Zeile auf das Dropdown-Feld `Aktionen`. Im Dropdown-Menü klicken Sie dann auf `Installieren`, anschließend auf `Konfigurieren` zur Auswahl u.a. des LRS und abließend erneut im Dropdown-Menü auf `Aktivieren`.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
-## Test and Deploy
+## Patches
 
-Use the built-in continuous integration in GitLab.
+Damit das Plugin alle vorgesehnen Events erfassen kann, müssen einige ILIAS Core-Dateien unter Anwendung von Patches modifiziert werden. Die anzuwendenden Patch-Dateien sowie alternativ bereits modifizierte Klassen-Dateien, liegen dem Plugin bei. Die Verzeichnisstruktur in denen die Patch-Dateien zu finden sind, entspricht der Verzeichnisstruktur der in ILIAS zu modifizierenden Dateien. 
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Wenn Sie PhpStorm verwenden, navigieren Sie in das Verzeichnis mit dem gewünschten Patch und öffnen Sie mit einem Rechtsklick auf die Patch-Datei das Kontextmenü. Im Kontextmenü klicken Sie auf den Menüeintrag `Apply Patch`. Alternativ können Sie die, in den Verzeichnissen enthaltenen `.php` und `.xml` Dateien in das Zielverzeichnis kopieren. 
 
-***
+Auf der Kommandozeile (Git-Bash), können Sie nachfolgende Befehle ausführen:
 
-# Editing this README
+`cd /your ILIAS Installation/`
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Services/Tracking
 
-## Suggestions for a good README
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Services/Tracking/service.xml.patch`
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Services/Tracking/classes/class.ilChangeEvent.php.patch`
 
-## Name
-Choose a self-explaining name for your project.
+### Modules/LearningModule
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/LearningModule/module.xml.patch`
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/LearningModule/classes/class.ilLMTracker.php.patch`
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Modules/Test
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/module.xml.patch`
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestOutputGUI.php.patch`
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php.patch`
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+If git apply is ending with an error maybe this helps:
+`git apply --ignore-space-change Customizing/...`
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# Event Handling
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Das Plugin XapiProgress reagiert auf bestimmte Events, die von ILIAS-Komponenten zu bestimmten Anlässen geworfen werden, indem aus den Event-Parametern xAPI-Statements generiert und diese an den in den Plugin-Einstellungen ausgewählten LRS (Learning Record Store) gesendet werden. 
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Übersicht unterstützter Events
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Zum aktuellen Entwicklungsstand unterstützt das XapiProgress-Plugin folgende Events:
 
-## License
-For open source projects, say how it is licensed.
+### Zugriffe, Zeiten, Lernfortschritt
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+#### afterChangeEvent
+
+Über dieses Event wird die geänderte Zeit in Containerobjekten infolge der Nutzung von in den Containern liegenden Objekten erfasst. Voraussetzung für die Erfassung der Zeiten ist, dass der über 'Administration' -> 'Lernerfolge' -> 'Zugriffsstatistiken und Lernfortschritt' einstellbare Wert für 'Maximale Zeit zwischen Anfragen' hoch genug ist, um den Aufruf von Objekten nicht als neuen Aufruf zu werten. Ansonsten bleibt die Zeit unverändert und das Statement kennzeichnet lediglich einen neuen Aufruf eines im Containerobjekt liegenden Objekts. Unabhängig vom Wert für 'Maximale Zeit zwischen Anfragen' bedeutet ein Statement, dass ein Aufruf eines im Container liegenden Objekts erfolgt ist. Wir empfehlen also den Wert für 'Maximale Zeit zwischen Anfragen' in Abhängigkeit der zu erfassenden Objekte deutlich zu erhöhen - z.B. auf 3600 Sekunden. Dies gilt mit einer Einschränkung: Sollte der Lernfortschrittsmodus bei ILIAS-Lernmodulen eingestellt sein auf 'Status wird anhand der Anzahl der Aufrufe bestimmt', so sollte der Wert für 'Maximale Zeit zwischen Anfragen' deutlich reduziert werden. Die per Statement an den LRS übertragenen Werte für Zeiten entsprechen hier der Spalte 'childs_spent_seconds' in der Datenbank-Tabelle 'read_event'.
+
+#### readCounterChange
+
+Über dieses Event werden Aufrufe von ILIAS-Objekten erfasst. Zur Bedeutung des Werts für 'Maximale Zeit zwischen Anfragen' gelten die Aussagen wie beim afterChangeEvent. Hohe Werte dienen der besseren Erfassung von Bearbeitungszeiten. Niedrige Werte erhöhen die Werte für 'read_count' in der Datenbank-Tabelle 'read_event'. Die per Statement an den LRS übertragenen Werte für Zeiten entsprechen hier der Spalte 'spent_seconds'. Bitte beachten Sie, dass die Werte aus 'read_count' auch über 'Administration' -> 'Magazin und Objekte' -> 'Magazin' auf Info-Seiten angezeigt werden können durch Aktivierung von 'Anzahl Zugriffe anzeigen'. Wir empfehlen, die Anzahl der Zugriffe nicht anzuzeigen (ILIAS-Voreinstellung) und den Wert für 'Maximale Zeit zwischen Anfragen' zu erhöhen.
+
+#### trackIliasLearningModulePageAccess
+
+Dieses Event erfasst den Seitenwechsel in ILIAS-Lernmodulen
+
+#### updateStatus
+
+Dieses Event erfasst Daten zu Lerfortschrittsänderungen
+
+### H5P (former uiEvent)
+
+### Test
+
+For a more detailed description, refer to the [documentation](docs/README.md).
+
+#### startTestPass
+
+Dieses Event erfasst das Starten eines Tests
+
+#### resumeTestPass
+
+Dieses Event erfasst das Überschreiten der Bearbeitungsdauer eines Tests
+
+#### suspendTestPass
+
+Dieses Event erfasst das Unterbrechen eines Tests
+
+#### finishTestPass
+
+Dieses Event erfasst das Beenden eines Tests
+
+#### finishTestResponse
+
+Dieses Event erfasst die bei Testaufgaben von Absolvierenden gemachten Angaben
+
+### Plugin-Workflow
+
+#### sendAllStatements
+
+Der auf stündliche Ausführung voreingestellte Event2Lrs-CronJob wirft das Event 'sendAllStatements' nur dann, wenn zuvor Statements über BackgroundTasks nicht erfolgreich gesendet werden konnten. Die im Fehlerfall gespeicherten Basisdaten werden ausgelesen, Statements daraus generiert und diese an den LRS gesendet. Die Datenbankeinträge zu erfolgreich übersendeten Statements werden dann gelöscht. Andernfalls wird maximal 5 mal versucht, die Statements zu versenden. Nicht erfolgreich versandte Statements werden in der Plugin-Konfiguration unter 'Statements' angezeigt und können dort manuell gelöscht werden. 
+
+## Weitere Events hinzufügen
+
+Damit der Plugin-EventHandler auf weitere Events reagiert, müssen Plugin-seitig folgende Voraussetzungen erfüllt sein:
+
+- xml event-tag mit listen-property der angesprochenen Component
+
+- in der Plugin-Datei plugin.ini.json im Knoten eventTask muss der Bezeichner des Events sowie der auszuführende Task notiert sein. Beispiel: `"afterChangeEvent": "SendSingleStatement"`
+
+- im Plugin-Ordner `classes/Statement` muss eine Klasse vorhanden sein, die zum Erzeugen des xAPI-Statements mit dem in der .ini-Datei angelegten Event-Bezeichner aufgerufen werden kann, wie zum Beispiel `class AfterChangeEvent extends XapiStatement`
+- im Plugin-Ordner `classes/Event` muss eine Klasse vorhanden sein, die vom Plugin-EventHandler mit dem in der .ini-Datei angelegten Event-Bezeichner aufgerufen werden kann, wie zum Beispiel `class AfterChangeEvent extends EventHandler`
+- im Plugin-Ordner `classes/Task` muss eine Klasse vorhanden sein, die vom erweiternden EventHandler mit dem in der .ini-Datei notierten Task-Bezeichner instanziert werden kann, wie zum Beispiel `class SendSingleStatement extends AbstractJob`
+
+Das Auslösen des Events kann an der gewünschten Stelle in ILIAS, wie z. B. in einem Modul, Service oder Plugin, durch Anwenden folgender Methode erfolgen:
+
+```
+/** @var \ILIAS\DI\Container $DIC */
+$DIC->event()->raise(string $a_component, string $a_event, array $a_parameter);
+```
+
+wobei die Parameter wie folgt zu belegen sind:
+
+- `$a_component` verlangt einen der in der plugin.xml notierten Event-Listener
+
+- `$a_event` mit dem Event-Bezeichner, der in der Datei plugin.ini.json enthalten sein muss
+
+- `$a_parameter` ein Array mit folgenden erforderlichen Angaben: 
+      `obj_id`  die Objekt-ID des Event-auslösenden Objekts
+      `ref_id`  die Ref-ID des Event-auslösenden Objekts
+      `usr_id`  die Benutzer-ID des ILIAS-Users
+
+  Weitere optionale Parameter können mit dem Array an den Plugin-EventHandler übergeben werden, wie zum Beispiel beim `afterChangeEvent` enthält der optionale Parameter mit dem Key `changeProp` ein weiteres Array mit Key/Value-Pairs, z. B. `'spent_seconds' => $diff` Die übergebenen optionalen Parameter können dann beispielsweise in der Statement-Klasse zum Erzeugen des `Result` Node wie folgt genutzt werden:
+
+```
+namespace ILIAS\Plugin\XapiProgress\Statement;
+
+class AfterChangeEvent extends XapiStatement
+{
+	public function buildResult(): ?array
+	{
+		return [
+			"duration" => "PT" . $this->eventParam['changeProp']['spent_seconds'] . "S"
+		];
+	}
+```
+
+
+

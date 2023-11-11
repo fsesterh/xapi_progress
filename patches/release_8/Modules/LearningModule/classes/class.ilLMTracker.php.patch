@@ -1,0 +1,74 @@
+diff --git a/Modules/LearningModule/classes/class.ilLMTracker.php b/Modules/LearningModule/classes/class.ilLMTracker.php
+index ee4733ca38..f39461a33f 100644
+--- a/Modules/LearningModule/classes/class.ilLMTracker.php
++++ b/Modules/LearningModule/classes/class.ilLMTracker.php
+@@ -209,6 +209,34 @@ class ilLMTracker
+             " WHERE obj_id = " . $ilDB->quote($a_page_id, "integer") .
+             " AND usr_id = " . $ilDB->quote($this->user_id, "integer"));
+ 
++        /**
++         * @author Internetlehrer GmbH
++         * @package XapiProgress
++         */
++        if(!$this->dirty) {
++
++            global $DIC;
++
++            $eventParam = [
++                'obj_id' => ilObject::_lookupObjId($this->lm_ref_id),
++                'ref_id' => $this->lm_ref_id,
++                'pg_id' => $a_page_id,
++                'usr_id' => $this->user_id,
++                'time_diff' => 0,
++                'read_diff' => 0,
++            ];
++
++            #$DIC->dex($eventParam);
++
++            $DIC->event()->raise(
++                'Services/Tracking',
++                'trackIliasLearningModulePageAccess',
++                $eventParam
++            );
++
++        }
++        /** @package EOF XapiProgress */
++
+ 
+         //
+         // 2. Chapter access: based on last page accessed
+@@ -238,6 +266,34 @@ class ilLMTracker
+                 $read_diff = 1;
+             }
+ 
++            /**
++             * @author Internetlehrer GmbH
++             * @package XapiProgress
++             */
++            if(!$this->dirty) {
++
++                global $DIC;
++
++                $eventParam = [
++                    'obj_id' => ilObject::_lookupObjId($this->lm_ref_id),
++                    'ref_id' => $this->lm_ref_id,
++                    'pg_id' => $a_page_id,
++                    'usr_id' => $this->user_id,
++                    'time_diff' => $time_diff,
++                    'read_diff' => $read_diff,
++                ];
++
++                #$DIC->dex($eventParam);
++
++                $DIC->event()->raise(
++                    'Services/Tracking',
++                    'trackIliasLearningModulePageAccess',
++                    $eventParam
++                );
++
++            }
++            /** @package EOF XapiProgress */
++
+             // find parent chapter(s) for that page
+             $parent_st_ids = array();
+             foreach ($this->lm_tree->getPathFull($pg_id) as $item) {
