@@ -5,20 +5,21 @@ use ILIAS\DI\Container;
 use ILIAS\Plugin\XapiProgress\Event\Services\Tracking\H5P;
 use ILIAS\Plugin\XapiProgress\Event\Services\Tracking\UpdateStatus;
 use ILIAS\Plugin\XapiProgress\Event\Services\Tracking\SendAllStatements;
-use XapiProgressRouterGUI;
+#use ILIAS\Plugin\XapiProgress\XapiProgressRouterGUI;
 use ILIAS\Plugins\XapiProgress\Router\HandlePsr7XapiRequest;
+use ILIAS\GlobalScreen\Scope\MainMenu\Provider\AbstractStaticPluginMainMenuProvider;
 
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
-include_once("./Services/Cron/classes/class.ilCronHookPlugin.php");
+//include_once("./Services/Cron/classes/class.ilCronHookPlugin.php");
 
 /**
  * Class ilXapiProgressPlugin
  *
  * @author      Uwe Kohnle <kohnle@internetlehrer-gmbh.de>
  */
-class ilXapiProgressPlugin extends ilCronHookPlugin {
+class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
 	const PLUGIN_ID = "xapip";
 
@@ -37,17 +38,18 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
     protected array $taskExec = [];
 
     private array $storedParams = [];
-    /**
-     * @var mixed
-     */
-    public $allowedEvents;
+
+    public array $allowedEvents;
 
     public bool $isHandlePsr7XapiRequest = false;
 
     private Closure $HandlePsr7XapiRequest;
 
+    protected static ilXapiProgressPlugin $instance;
 
     use ILIAS\Plugin\XapiProgress\Model\DbXapiProgressQueue;
+
+
 
 
 //    public static function initGlobal(Container $DIC, $a_name, $a_class, $a_source_file = null)
@@ -85,21 +87,22 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
         $component_repository = $DIC['component.repository'];
         parent::__construct($this->dic->database(),$component_repository,self::PLUGIN_ID);
 
-		$this->HandlePsr7XapiRequest = function() { return null; };
 
-        $cmd = $this->dic->http()->request()->getQueryParams()['cmd'] ?? '';
-
-        if(!$this->isHandlePsr7XapiRequest && php_sapi_name() !== "cli" && 'invokeServer' !== $cmd) {
-
-            $this->isHandlePsr7XapiRequest = true;
-
-            // todo check functionality of fixUiTemplate
-            HandlePsr7XapiRequest::fixUITemplateInCronContext();
-
-            $this->HandlePsr7XapiRequest = function() { return new HandlePsr7XapiRequest($this); };
-
-            #new HandlePsr7XapiRequest($this);
-        }
+//		$this->HandlePsr7XapiRequest = function() { return null; };
+//
+//        $cmd = $this->dic->http()->request()->getQueryParams()['cmd'] ?? '';
+//
+//        if(!$this->isHandlePsr7XapiRequest && php_sapi_name() !== "cli" && 'invokeServer' !== $cmd) {
+//
+//            $this->isHandlePsr7XapiRequest = true;
+//
+//            // todo check functionality of fixUiTemplate
+//            HandlePsr7XapiRequest::fixUITemplateInCronContext();
+//
+//            $this->HandlePsr7XapiRequest = function() { return new HandlePsr7XapiRequest($this); };
+//
+//            #new HandlePsr7XapiRequest($this);
+//        }
 
     }
 
@@ -110,9 +113,9 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
     public function __destruct()
     {
 
-        call_user_func($this->HandlePsr7XapiRequest);
-
-        $this->HandlePsr7XapiRequest = function() { return null; };
+//        call_user_func($this->HandlePsr7XapiRequest);
+//
+//        $this->HandlePsr7XapiRequest = function() { return null; };
 
         /*
         if($this->methodCallable) {
@@ -130,20 +133,20 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
             new ilXapiProgressCron()
         ];
     }
-
-    public function getCronJobInstance($a_job_id) : \ilCronJob #ilXapiProgressCron
-    {
-        switch ($a_job_id)
-        {
-            case ilXapiProgressCron::JOB_ID:
-
-                return new ilXapiProgressCron();
-
-            default:
-
-                return null;
-        }
-    }
+//
+//    public function getCronJobInstance($a_job_id) : \ilCronJob #ilXapiProgressCron
+//    {
+//        switch ($a_job_id)
+//        {
+//            case ilXapiProgressCron::JOB_ID:
+//
+//                return new ilXapiProgressCron();
+//
+//            default:
+//
+//                return null;
+//        }
+//    }
 	
 	
 	/**
@@ -156,7 +159,7 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
 
     public static function hasLrsType() : bool
     {
-        global $DIC; /** @var Container $DIC */
+        global $DIC;
 
         $lrsTypeId = $DIC->settings()->get(self::PLUGIN_ID . '__lrs_type_id', 0);
 
@@ -175,7 +178,7 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
 
         if( $lrsTypeId )
         {
-            return new ilCmiXapiLrsType($lrsTypeId);
+            return new ilCmiXapiLrsType((int) $lrsTypeId);
         }
         else
         {
@@ -191,7 +194,7 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
 		// Nothing to delete
 	}
 
-    public function afterInstall() : void
+    protected function afterInstall() : void
     {
         $this->settings->set($this->getId() . '__events', json_encode([]));
 
@@ -200,14 +203,14 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
         parent::afterInstall();
     }
 
-    public function beforeActivation(): bool
+    protected function beforeActivation(): bool
     {
         ilXapiProgressAsyncCron::installAsyncJob($this);
 
         return parent::beforeActivation(); // TODO: Change the autogenerated stub
     }
 
-    public function afterActivation():void
+    protected function afterActivation():void
     {
         parent::afterActivation(); // TODO: Change the autogenerated stub
 
@@ -218,7 +221,7 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
 
     }
 
-    public function afterDeactivation(): void
+    protected function afterDeactivation(): void
     {
         ilXapiProgressAsyncCron::uninstallAsyncJob($this);
 
@@ -236,7 +239,9 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
         if( $ilDB->tableExists('xapip_queue_seq') ) {
             $ilDB->dropTable('xapip_queue_seq');
         }
-
+        if( $ilDB->tableExists('xapip_data') ) {
+            $ilDB->dropTable('xapip_data');
+        }
     }
 
     /**
@@ -599,5 +604,21 @@ class ilXapiProgressPlugin extends ilCronHookPlugin {
 
     }
 
+//    aus LearningProcessDashboard
 
+
+	public static function getInstance() : ilXapiProgressPlugin 
+    {
+		if (!isset(self::$instance)) {
+			self::$instance = new self();
+		}
+
+		return self::$instance;
+	}
+/*    
+   	public static function getRootDir(): string {
+		return dirname(dirname(__FILE__)) . '/';
+	}
+
+*/
 }

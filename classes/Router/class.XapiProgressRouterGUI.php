@@ -5,9 +5,9 @@
 require_once __DIR__ . "/../../vendor/autoload.php";
 
 
-use ILIAS\DI\Container;
+#use ILIAS\DI\Container;
 #use ilXapiProgressPlugin;
-use ILIAS\Plugin\XapiProgress\Event as Event;
+#use ILIAS\Plugin\XapiProgress\Event as Event;
 #use ilObject;
 #use ilObjectFactory;
 #use ilUIPluginRouterGUI;
@@ -33,7 +33,7 @@ class XapiProgressRouterGUI
 
     protected ilObject $object;
 
-    private Container $dic;
+    private \ILIAS\DI\Container $dic;
 
     private ilLogger $logger;
 
@@ -43,7 +43,7 @@ class XapiProgressRouterGUI
      */
     public function __construct()
     {
-        global $DIC; /** @var Container $DIC */
+        global $DIC;
 
         $this->dic = $DIC;
 
@@ -53,7 +53,7 @@ class XapiProgressRouterGUI
 
 
 
-    public function executeCommand()/* : void*/
+    public function executeCommand() : void
     {
 
         $next_class = $this->dic->ctrl()->getNextClass($this);
@@ -79,7 +79,7 @@ class XapiProgressRouterGUI
      */
     public static function getUrl(string $action = 'handleEvent') : string
     {
-        global $DIC; /** @var Container $DIC */
+        global $DIC;
 
         $DIC->ctrl()->setParameterByClass(self::class, self::GET_PARAM_OBJ_ID, $DIC->ctrl()->getContextObjId());
 
@@ -209,7 +209,7 @@ class XapiProgressRouterGUI
 
         $queueId = $post['queue_id'];
 
-        /** @var Event\Services\Tracking\H5P|Event\Services\Tracking\SendAllStatements|Event\Services\Tracking\UpdateStatus $ns */
+        /** @var ILIAS\Plugin\XapiProgress\Event\Services\Tracking\H5P|ILIAS\Plugin\XapiProgress\Event\Services\Tracking\SendAllStatements|ILIAS\Plugin\XapiProgress\Event\Services\Tracking\UpdateStatus $ns */
         new $ns($queueId);
 
         return true;

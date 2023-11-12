@@ -66,4 +66,35 @@ if(!$ilDB->tableExists('xapip_queue'))
     $ilDB->createSequence('xapip_queue');
 }
 ?>
-
+<#2>
+<?php
+$fields_data = array(
+    'id' => array(
+        'type' => 'integer',
+        'length' => 8,
+        'notnull' => true
+    ),
+    'crs_id' => array(
+        'type' => 'integer',
+        'length' => 8,
+        'notnull' => true
+    ),
+    'lrs_type_id' => array(
+        'type' => 'integer',
+        'length' => 2,
+        'notnull' => true,
+        'default' => 1
+    ),
+    'until' => array(
+        'type' => 'timestamp',
+        'notnull' => true
+    ),
+    'data' => array(
+        'type' => 'clob',
+        'notnull' => false
+    )
+);
+$ilDB->createTable("xapip_data", $fields_data);
+$ilDB->addPrimaryKey("xapip_data", array("id"));
+$ilDB->createSequence("xapip_data");
+?>

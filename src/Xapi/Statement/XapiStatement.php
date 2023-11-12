@@ -81,22 +81,13 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 	
 	protected ?ilObject $object;
 	
-	/**
-	 * @var ilObjUser
-	 */
-	protected $user;
+	protected ?ilObjUser $user;
 	
 	public ilCmiXapiDateTime $xapiTimestamp;
 	
-	/**
-	 * @var int
-	 */
-	public $lpStatus;
+	public int $lpStatus;
 	
-	/**
-	 * @var int
-	 */
-    public $percentage;
+    public float $percentage;
 
     public array $eventParam;
 
@@ -576,7 +567,7 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 		return $keywords;
 	}
 	
-	public function getLocale()
+	public function getLocale(): string
 	{
 		global $DIC; /* @var \ILIAS\DI\Container $DIC */
 		

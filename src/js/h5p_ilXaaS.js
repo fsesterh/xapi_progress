@@ -2,7 +2,7 @@
 
 XapiProgress = jQuery.extend({
     iliasHttpPath: '',
-    pluginPath: '/Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/src/js/',
+    pluginPath: '/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/src/js/',
     H5P: {}
 }, XapiProgress);
 

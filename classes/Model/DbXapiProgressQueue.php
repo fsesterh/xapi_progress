@@ -34,7 +34,7 @@ trait DbXapiProgressQueue
 
     protected \ilDBInterface $db;
 
-    public $queueId;
+    public int $queueId;
 
     public ?int $refId;
 
@@ -384,7 +384,7 @@ trait DbXapiProgressQueue
         return $row->num;
     }
 
-    public function setQueueId(int $queueId)
+    public function setQueueId(int $queueId) : void
     {
         $this->queueId = $queueId;
     }

@@ -34,7 +34,7 @@ class EventHandler
     /**
      * @var string|mixed
      */
-    public $task;
+    public mixed $task;
 
     /**
      * @var string|null
@@ -42,7 +42,7 @@ class EventHandler
     public $event = null;
 
     /** @var int $queueId */
-    public $queueId;
+    public int $queueId;
 
     public Container $dic;
 

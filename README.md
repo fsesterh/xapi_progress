@@ -49,8 +49,8 @@ Folgende Informationen können in xAPI-Statements (Datensätze im JSON-Format) e
 Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 
 ```
-mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/Cron/CronHook
-cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/Cron/CronHook
+mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
+cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 git clone https://github.com/internetlehrer/XapiProgress.git XapiProgress
 ```
 

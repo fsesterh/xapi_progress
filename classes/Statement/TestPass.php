@@ -13,15 +13,9 @@ use ilObjUser;
 class TestPass extends AbstractStatement
 {
 
-    /**
-     * @var array|null $pass_details
-     */
-    public $pass_details;
+    public ?array $pass_details;
 
-    /**
-     * @var array|null $test_details
-     */
-    public $test_details;
+    public ?array $test_details;
 
     public ilObjTest $ilTestObj;
 

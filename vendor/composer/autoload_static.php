@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitf7fa6595d845659fbdd0171473fcfdc4
+class ComposerStaticInitdacb7ae323492253d5137d236e86ae1d
 {
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
@@ -53,17 +53,30 @@ class ComposerStaticInitf7fa6595d845659fbdd0171473fcfdc4
         'ILIAS\\Plugin\\XapiProgress\\Xapi\\Statement\\XapiStatementList' => __DIR__ . '/../..' . '/src/Xapi/Statement/List/XapiStatementList.php',
         'ILIAS\\Plugins\\XapiProgress\\Router\\HandlePsr7XapiRequest' => __DIR__ . '/../..' . '/classes/Router/HandlePsr7XapiRequest.php',
         'XapiProgressRouterGUI' => __DIR__ . '/../..' . '/classes/Router/class.XapiProgressRouterGUI.php',
+        'ilXapiProgressAccess' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressAccess.php',
         'ilXapiProgressAsyncCron' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressAsyncCron.php',
+        'ilXapiProgressConfig' => __DIR__ . '/../..' . '/classes/ilXapiProgressConfig.php',
         'ilXapiProgressConfigGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressConfigGUI.php',
         'ilXapiProgressCron' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressCron.php',
+        'ilXapiProgressFormatter' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressFormatter.php',
+        'ilXapiProgressGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressGUI.php',
+        'ilXapiProgressModel' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressModel.php',
+        'ilXapiProgressOverviewGUI' => __DIR__ . '/../..' . '/classes/Overview/class.ilXapiProgressOverviewGUI.php',
+        'ilXapiProgressOverviewModel' => __DIR__ . '/../..' . '/classes/Overview/class.ilXapiProgressOverviewModel.php',
+        'ilXapiProgressOverviewReportTableGUI' => __DIR__ . '/../..' . '/classes/Overview/class.ilXapiProgressOverviewReportTableGUI.php',
+        'ilXapiProgressOverviewSearchTableGUI' => __DIR__ . '/../..' . '/classes/Overview/class.ilXapiProgressSearchTableGUI.php',
         'ilXapiProgressPlugin' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressPlugin.php',
+        'ilXapiProgressReportTableGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressReportTableGUI.php',
+        'ilXapiProgressRequest' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressRequest.php',
+        'ilXapiProgressSearchTableGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressSearchTableGUI.php',
         'ilXapiProgressTableGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressTableGUI.php',
+        'ilXapiProgressUIHookGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressUIHookGUI.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInitf7fa6595d845659fbdd0171473fcfdc4::$classMap;
+            $loader->classMap = ComposerStaticInitdacb7ae323492253d5137d236e86ae1d::$classMap;
 
         }, null, ClassLoader::class);
     }

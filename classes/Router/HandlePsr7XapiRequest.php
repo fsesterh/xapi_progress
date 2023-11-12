@@ -44,10 +44,7 @@ class HandlePsr7XapiRequest
 
     protected int $usrId;
 
-    /**
-     * @var ilXapiProgressPlugin|ilPlugin
-     */
-    protected $parentObj;
+    protected ilXapiProgressPlugin $parentObj;
 
     protected bool $ishandleXapiRequest;
     /**
@@ -70,8 +67,8 @@ class HandlePsr7XapiRequest
             $this->dic->logger()->root()->debug("GUIREQUEST");
             if (!$this->isXapiRequest()) {
 
-                $this->dic->logger()->root()->debug("MODIFYGUIREPONSE");
-                $this->modifyH5PObjGuiResponse();
+//                $this->dic->logger()->root()->debug("MODIFYGUIREPONSE");
+//                $this->modifyH5PObjGuiResponse();
 
             }
 
@@ -200,7 +197,7 @@ class HandlePsr7XapiRequest
 
 //            $tpl = $this->dic['tpl'];
 
-//            $tpl = $this->dic->ui()->mainTemplate();
+            $tpl = $this->dic->ui()->mainTemplate();
 //
 //            $tpl->addOnLoadCode('let urlXapiProgressRouterGUI = "' . $urlRouter . '";');
 //            $this->dic->logger()->root()->debug('let urlXapiProgressRouterGUI = "' . $urlRouter . '";');
@@ -212,10 +209,14 @@ class HandlePsr7XapiRequest
 //                str_replace(ILIAS_ABSOLUTE_PATH, '', dirname(__DIR__, 2)) .
 //                '/src/js/h5p_ilXaaS.js');
 
-            echo('<script src="'.$initXapiProgressJs.'"></script>');
-            echo('<script>XapiProgress = $.extend(XapiProgress, {iliasHttpPath: "'. $iliasPath .'",pluginScriptPath: "'.$scriptPath.'",urlRouterGUI: "'.$urlRouter.'"});'
-                . 'XapiProgress.getScript("init.H5P.js");'
-                . '</script>');
+            $tpl->addJavaScript(ILIAS_HTTP_PATH .
+                str_replace(ILIAS_ABSOLUTE_PATH, '', dirname(__DIR__, 2)) .
+                '/src/js/XapiProgress.H5P.js');
+
+//            echo('<script src="'.$initXapiProgressJs.'"></script>');
+//            echo('<script>XapiProgress = $.extend(XapiProgress, {iliasHttpPath: "'. $iliasPath .'",pluginScriptPath: "'.$scriptPath.'",urlRouterGUI: "'.$urlRouter.'"});'
+//                . 'XapiProgress.getScript("init.H5P.js");'
+//                . '</script>');
 
         }
 

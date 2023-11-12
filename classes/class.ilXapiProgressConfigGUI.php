@@ -8,7 +8,7 @@ use ILIAS\Plugin\XapiProgress\Event\Services\Tracking\SendStatementsByQueueId;
 use ILIAS\Plugin\XapiProgress\Model\DbXapiProgressQueue;
 
 /**
- * Class ilXapiProgressConfig
+ * Class ilXapiProgressConfigGUI
  *
  * @author      Björn Heyser <info@bjoernheyser.de>
  * @author      Uwe Kohnle <kohnle@internetlehrer-gmbh.de>

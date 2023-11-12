@@ -22,30 +22,15 @@ class FinishTestResponse extends AbstractStatement
     ];
 
 
-    /**
-     * @var array
-     */
-    public $user_solutions;
+    public array $user_solutions;
 
-    /**
-     * @var array
-     */
-    public $ass_details;
+    public array $ass_details;
 
-    /**
-     * @var array
-     */
-    public $test_details;
+    public array $test_details;
 
-    /**
-     * @var ilObjTest
-     */
-    public $testObj;
+    public mixed $testObj;
 
-    /**
-     * @var assQuestionGUI
-     */
-    public $questionUi;
+    public assQuestionGUI $questionUi;
 
 
     public function __construct(ilCmiXapiLrsType $lrsType, array $eventParam = [])

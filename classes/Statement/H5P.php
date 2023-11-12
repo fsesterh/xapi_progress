@@ -21,37 +21,15 @@ class H5P extends AbstractStatement
         'subContent' => 'h5p-subContentId'
     ];
 
-    /**
-     * @var array
-     */
-    protected $queryParams;
+    protected array $queryParams;
 
     protected array $urlParams = [];
-    /**
-     * @var string|null
-     */
-    protected $localContentId;
-    /**
-     * @var mixed|null
-     */
-    protected $localContentName;
-    /**
-     * @var array|null
-     */
-    protected $localContentScore;
-    /**
-     * @var string|null
-     */
-    protected $subContentId;
-    /**
-     * @var string|null
-     */
-    protected $subContentTitle;
-    /**
-     * @var array|null
-     */
-    protected $dropInParam;
-
+    protected ?string $localContentId;
+    protected ?string $localContentName;
+    protected ?string $localContentScore;
+    protected ?string $subContentId;
+    protected ?array $subContentTitle;
+    protected ?array $dropInParam;
     private array $statement;
 
 
@@ -85,7 +63,6 @@ class H5P extends AbstractStatement
         ] ?? null;
 
         $this->subContentTitle = $this->postParam()['object']['definition']['description'] ?? null;
-        
 
     }
 
