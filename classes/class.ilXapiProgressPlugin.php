@@ -82,7 +82,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
         $this->settings = $this->dic->settings();
 
-        $this->allowedEvents = json_decode($this->settings->get(self::PLUGIN_ID . '__events', 0), 1);
+        $this->allowedEvents = json_decode($this->settings->get(self::PLUGIN_ID . '__events', "[]"), true);
 
         $component_repository = $DIC['component.repository'];
         parent::__construct($this->dic->database(),$component_repository,self::PLUGIN_ID);
