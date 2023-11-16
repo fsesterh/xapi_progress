@@ -204,8 +204,12 @@ class ilXapiProgressAsyncCron extends ilCronJob
     public static function installAsyncJob(ilXapiProgressPlugin $plugin)
     {
         global $DIC;
-        $job = $DIC->cron()->repository()->getJobInstance(self::JOB_ID, $plugin::PLUGIN_COMPONENT, self::class,false); //Todo Check false
-        $DIC->cron()->repository()->createDefaultEntry($job, $plugin::PLUGIN_COMPONENT, self::class,$plugin->getDirectory() . '/classes/');
+        if (isset($DIC['cron.repository'])) {
+            $job = $DIC->cron()->repository()->getJobInstance(self::JOB_ID, $plugin::PLUGIN_COMPONENT, self::class,
+                false); //Todo Check false
+            $DIC->cron()->repository()->createDefaultEntry($job, $plugin::PLUGIN_COMPONENT, self::class,
+                $plugin->getDirectory() . '/classes/');
+        }
 //        ilCronManager::updateFromXML(
 //            $plugin::PLUGIN_COMPONENT,
 //            self::JOB_ID,
@@ -218,7 +222,9 @@ class ilXapiProgressAsyncCron extends ilCronJob
     public static function uninstallAsyncJob(ilXapiProgressPlugin $plugin)
     {
         global $DIC;
-        $DIC->cron()->repository()->unregisterJob($plugin::PLUGIN_COMPONENT, []);
+        if (isset($DIC['cron.repository'])) {
+            $DIC->cron()->repository()->unregisterJob($plugin::PLUGIN_COMPONENT, []);
+        }
 //        ilCronManager::clearFromXML($plugin::PLUGIN_COMPONENT, []);
     }
 	
