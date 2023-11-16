@@ -42,10 +42,7 @@ trait DbXapiProgressQueue
 
     public ?int $usrId;
 
-    /**
-     * @var string|null $event
-     */
-    public $event;
+    public ?string $event;
 
     public ?string $date;
 

@@ -103,15 +103,13 @@ class TaskManager extends AsyncTaskManager
     {
         global $DIC; /** @var Container $DIC */
 
-        /*
         $jsonFileContent =  $DIC->refinery()->to()->string()->transform(
             file_get_contents( dirname(__DIR__, 2) . '/plugin.ini.json')
         );
-        */
 
-        $jsonFileContent = file_get_contents( dirname(__DIR__, 2) . '/plugin.ini.json');
+//        $jsonFileContent = file_get_contents( dirname(__DIR__, 2) . '/plugin.ini.json');
 
-        $tasks = json_decode($jsonFileContent, 1);
+        $tasks = json_decode($jsonFileContent, true);
 
         return $tasks['eventTask'] ?? [];
     }

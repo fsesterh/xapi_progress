@@ -31,17 +31,10 @@ class EventHandler
 
     public string $eventNs = 'ILIAS\Plugin\XapiProgress\Event\\';
 
-    /**
-     * @var string|mixed
-     */
-    public mixed $task;
+    public string $task;
 
-    /**
-     * @var string|null
-     */
-    public $event = null;
+//    public ?string $event = null;
 
-    /** @var int $queueId */
     public int $queueId;
 
     public Container $dic;
@@ -68,12 +61,12 @@ class EventHandler
         $this->executeBackgroundTask();
     }
 
-    public static function getEvent() : array
-    {
-        return array_keys(
-            TaskManager::getEventTask()
-        );
-    }
+//    public static function getEvent() : array
+//    {
+//        return array_keys(
+//            TaskManager::getEventTask()
+//        );
+//    }
 
     /**
      * @throws \Exception
