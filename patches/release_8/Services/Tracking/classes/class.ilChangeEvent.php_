@@ -305,6 +305,26 @@ class ilChangeEvent
                                 (int) $time_diff,
                                 (int) $read_count_diff
                             );
+                            /**
+                             * @author Internetlehrer GmbH
+                             * @package XapiProgress
+                             */
+                            $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 1');
+                            $DIC->event()->raise(
+                                'Services/Tracking',
+                                'afterChangeEvent',
+                                [
+                                    'obj_id' => $obj2_id,
+                                    'ref_id' => $p,
+                                    'usr_id' => $usr_id,
+                                    'changeEvent' => 'read_event',
+                                    'changeProp' => [
+                                        'spent_seconds' => ((int) $row2['childs_spent_seconds'] + (int) $time_diff)
+                                    ]
+                                ]
+                            );
+                            /** @package EOF XapiProgress */
+
                         } else {
 
                             // #10407
@@ -339,6 +359,26 @@ class ilChangeEvent
                                 (int) $time_diff,
                                 (int) $read_count_diff
                             );
+                            /**
+                             * @author Internetlehrer GmbH
+                             * @package XapiProgress
+                             */
+                            $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 2');
+                            $DIC->event()->raise(
+                                'Services/Tracking',
+                                'afterChangeEvent',
+                                [
+                                    'obj_id' => $obj2_id,
+                                    'ref_id' => $p,
+                                    'usr_id' => $usr_id,
+                                    'changeEvent' => 'read_event',
+                                    'changeProp' => [
+                                        'spent_seconds' => (int) $time_diff
+                                    ]
+                                ]
+                            );
+                            /** @package EOF XapiProgress */
+
                         }
                     }
                 }
