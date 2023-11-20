@@ -31,7 +31,8 @@ use ilObjUser;
 use ilPlugin;
 use ilPluginException;
 use JsonSerializable;
-
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 class XapiStatement implements JsonSerializable, XapiStatementInterface
 {
@@ -93,12 +94,12 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 
     protected Container $dic;
 
+    /**
+     * @var RequestInterface|ServerRequestInterface
+     */
     protected $request;
 
-    /**
-     * @var string|mixed
-     */
-    protected $event;
+    protected string $event;
 
     protected int $refId;
 
@@ -259,6 +260,8 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 
                 if(substr_count($permaLink, 'target=pg_')) {
 
+                    $context['contextActivities']['parent'] = $this->getObjectProperties($this->object);
+
                     $context['contextActivities']['parent']['id'] = preg_replace('%(pg_[\d]{1,}_)%', 'lm_', $permaLink);
 
                     $langKey = array_key_last($context['contextActivities']['parent']['definition']['name']);
@@ -364,66 +367,6 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 	{
 		return $this->percentage / 100;
 	}
-	
-//	public function getObjectType(ilObject $object) : string
-//    {
-//		switch( $object->getType() )
-//		{
-//			case 'cat':
-//			case 'crs':
-//			case 'grp':
-//			case 'fold':
-//            case 'root':
-//				return 'Group';
-//
-//			default:
-//				return 'Activity';
-//		}
-//	}
-
-//	public function getObjectId(ilObject $object): string
-//    {
-//		switch( $object->getType() )
-//		{
-//			case 'cmix':
-//
-//				/* @var ilObjCmiXapi $object */
-//
-//				if( strlen($object->getActivityId()) )
-//				{
-//					return $object->getActivityId();
-//				}
-//				else
-//				{
-//					return $this->getFallbackObjectId($object);
-//				}
-//
-//			case 'lti':
-//
-//				/* @var ilObjLTIConsumer $object */
-//
-//				if( $object->getUseXapi() && strlen($object->getActivityId()) )
-//				{
-//					return $object->getActivityId();
-//				}
-//				else
-//				{
-//					return $this->getFallbackObjectId($object);
-//				}
-//
-//			default:
-//
-//				return $this->getFallbackObjectId($object);
-//		}
-//	}
-
-//	public function getFallbackObjectId(ilObject $object): string
-//    {
-//		$settings = new ilSetting('cmix');
-//		$iliasUid = $settings->get('ilias_uuid');
-//
-//		return 'http://ilias.local/'.$iliasUid.'/'.$object->getId();
-//	}
 
 	public function getObjectDefinitionType(ilObject $object): string
     {
