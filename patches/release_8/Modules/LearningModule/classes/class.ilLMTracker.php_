@@ -216,14 +216,12 @@ class ilLMTracker
         if(!$this->dirty) {
 
             global $DIC;
-
+            $DIC->logger()->root()->debug('############## Plugins/XapiProgress trackIliasLearningModulePageAccess');
             $eventParam = [
                 'obj_id' => ilObject::_lookupObjId($this->lm_ref_id),
                 'ref_id' => $this->lm_ref_id,
                 'pg_id' => $a_page_id,
-                'usr_id' => $this->user_id,
-                'time_diff' => 0,
-                'read_diff' => 0,
+                'usr_id' => $this->user_id
             ];
 
             #$DIC->dex($eventParam);
@@ -265,34 +263,6 @@ class ilLMTracker
             } else {
                 $read_diff = 1;
             }
-
-            /**
-             * @author Internetlehrer GmbH
-             * @package XapiProgress
-             */
-            if(!$this->dirty) {
-
-                global $DIC;
-
-                $eventParam = [
-                    'obj_id' => ilObject::_lookupObjId($this->lm_ref_id),
-                    'ref_id' => $this->lm_ref_id,
-                    'pg_id' => $a_page_id,
-                    'usr_id' => $this->user_id,
-                    'time_diff' => $time_diff,
-                    'read_diff' => $read_diff,
-                ];
-
-                #$DIC->dex($eventParam);
-
-                $DIC->event()->raise(
-                    'Services/Tracking',
-                    'trackIliasLearningModulePageAccess',
-                    $eventParam
-                );
-
-            }
-            /** @package EOF XapiProgress */
 
             // find parent chapter(s) for that page
             $parent_st_ids = array();
