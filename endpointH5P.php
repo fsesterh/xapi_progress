@@ -5,7 +5,7 @@
 chdir("../../../../../../../");
 
 require_once("Services/Init/classes/class.ilInitialisation.php");
-ilContext::init(ilContext::CONTEXT_SCORM);
+//ilContext::init(ilContext::CONTEXT_SCORM);
 ilInitialisation::initILIAS();
 
 global $DIC;
