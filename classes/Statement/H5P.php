@@ -141,18 +141,19 @@ class H5P extends AbstractStatement
 
     public function getObjectPermaLink(ilObject $object, bool $withObjId = true, ?string $localContentId = null, ?string $subContentId = null): string
     {
+        $stringIds = '';
+        $objId = $object->getId();
 
         #$this->dic->logger()->root()->dump($this->eventParam);
-
+//todo check with cat
         if($object->getType() !== 'lm' && $object->getType() !== 'copa' && !($this->eventParam['queryParamH5PModule']['gotoLink'] ?? false)) {
-
-            return parent::getObjectPermaLink($object, $withObjId);
-
+            if($withObjId) {
+                $stringIds .= "&obj_id_lrs=$objId";
+            }
+            return $this->getH5PLink((string) $object->getRefId(), $object->getType()) . $stringIds;
         }
 
-        $stringIds = '';
 
-        $objId = $object->getId();
 
         if($withObjId) {
 
@@ -178,9 +179,9 @@ class H5P extends AbstractStatement
 
             $this->urlParams['obj_id'] = $lm_id;
 
-//            $targetRef = $lm_id . '_' . $this->urlParams['ref_id'];
+            $targetRef = $lm_id . '_' . $this->urlParams['ref_id'];
 
-            return ilLink::_getLink((int) $lm_id, 'pg',[],'_' . $this->urlParams['ref_id']) .  $stringIds;
+            return $this->getH5PLink($targetRef, 'pg') .  $stringIds;
 
         }
 
@@ -188,7 +189,7 @@ class H5P extends AbstractStatement
 
             $targetRef = $this->urlParams['obj_id'] . '_' . $this->urlParams['ref_id'];
 
-            return ilLink::_getLink($targetRef, 'pg') .  $stringIds;
+            return $this->getH5PLink($targetRef, 'pg') .  $stringIds;
 
         }
 
@@ -202,7 +203,7 @@ class H5P extends AbstractStatement
 
             $targetRef = $lm_id . '_' . $this->urlParams['ref_id'];
 
-            return ilLink::_getLink($targetRef, 'pg') .  $stringIds;
+            return $this->getH5PLink($targetRef, 'pg') .  $stringIds;
 
         }
 
@@ -214,7 +215,7 @@ class H5P extends AbstractStatement
                 $this->urlParams['ref_id'] = (int) $ar[2];
                 $this->urlParams['obj_id'] = (int) $ar[1];
                 $targetRef = (string) $ar[1] . '_' . $ar[2];
-                return ilLink::_getLink($targetRef, 'pg') .  $stringIds;
+                return $this->getH5PLink($targetRef, 'pg') .  $stringIds;
             }
 
         }
@@ -228,7 +229,7 @@ class H5P extends AbstractStatement
                 $lm_id = \ilObjLearningModuleAccess::_getLastAccessedPage($this->urlParams['ref_id'], $this->user->getId());
                 $this->urlParams['obj_id'] = $lm_id;
                 $targetRef = (string) $lm_id . '_' . $ar[2];
-                return ilLink::_getLink($targetRef, 'pg') .  $stringIds;
+                return $this->getH5PLink($targetRef, 'pg') .  $stringIds;
             }
 
         }
@@ -239,8 +240,14 @@ class H5P extends AbstractStatement
 
         }
 
-        return ilLink::_getLink($object->getRefId(), $object->getType()) . $stringIds;
+        return $this->getH5PLink((string) $object->getRefId(), $object->getType()) . $stringIds;
 
+    }
+
+    protected function getH5PLink(string $a_target, string $a_type): string
+    {
+        return str_replace('/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress','',ILIAS_HTTP_PATH)
+            . '/goto.php?target=' . $a_type . '_' . $a_target . '&client_id=' . CLIENT_ID;
     }
 
     public function getObjectProperties(ilObject $object): array
@@ -322,8 +329,7 @@ class H5P extends AbstractStatement
     {
         $this->statement = parent::jsonSerialize();
 
-        $this->dropInObjectDefinition()
-            ->dropInResult();
+        $this->dropInObjectDefinition()->dropInResult();
 
         return $this->statement;
     }
@@ -463,7 +469,7 @@ class H5P extends AbstractStatement
 
         foreach($param as $key => $value) {
 
-            if(is_array($value)) {
+            if (is_array($value)) {
 
                 $value = $this->castDropInResult($value);
 
@@ -479,7 +485,14 @@ class H5P extends AbstractStatement
 
                     case $key === 'response':
 
-                        $value = (int)$value === filter_var($value, FILTER_SANITIZE_NUMBER_INT) ? (int)$value : null;
+                        $value = (int) $value === filter_var($value, FILTER_SANITIZE_NUMBER_INT) ? (int) $value : null;
+
+                        break;
+
+                    case in_array($key, ['min', 'max', 'raw', 'scaled']):
+
+                        $value = (float) $value === filter_var($value,
+                            FILTER_SANITIZE_NUMBER_FLOAT) ? (float) $value : null;
 
                         break;
 
@@ -489,16 +502,15 @@ class H5P extends AbstractStatement
 
                 }
 
-            }
+                if (!is_null($value)) {
 
-            if(!is_null($value)) {
+                    $validParam[$key] = $value;
 
-                $validParam[$key] = $value;
+                } else {
 
-            } else {
+                    $this->dic->logger()->root()->debug('############ XapiProgress can not cast data type for received key: ' . $key);
 
-                $this->dic->logger()->root()->log('############ XapiProgress can not cast data type for received key: ' . $key);
-
+                }
             }
 
         }

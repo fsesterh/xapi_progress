@@ -41,7 +41,7 @@ if(!in_array(array_pop($receivedVerb), $untrackedVerbs)) {
     }
 
     $logger->debug('############### endpointH5P $postBody');
-    $logger->debug(print_r($postBody));
+    $logger->debug(print_r($postBody,true));
 
     $hasReadAccess = $DIC->access()->checkAccessOfUser(
         $DIC->user()->getId(),
@@ -65,7 +65,7 @@ if(!in_array(array_pop($receivedVerb), $untrackedVerbs)) {
         $handleEventParam['uiEventData'] = $postBody;
 
         $logger->debug('############### endpointH5P $handleEventParam');
-        $logger->debug(print_r($handleEventParam));
+        $logger->debug(print_r($handleEventParam,true));
 
         $XapiProgress->handleEvent('Services/Tracking', 'H5P', $handleEventParam);
 
