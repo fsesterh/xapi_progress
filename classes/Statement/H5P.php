@@ -270,11 +270,13 @@ class H5P extends AbstractStatement
 
             if($this->subContentId && $this->subContentTitle) {
 
-                $name[] = ' — ' . array_pop($this->subContentTitle);
+                foreach ($this->subContentTitle as $subTitle) {
+                    $name[] = ' — ' . $subTitle;//array_pop($this->subContentTitle);
+                }
 
             }
 
-            if ($this->localContentScore = $this->postParam()['result']['score']['scaled'] ?? null) {
+            if (\ilXapiProgressConfig::getExtendedNames() && $this->localContentScore = $this->postParam()['result']['score']['scaled'] ?? null) {
 
                 $name[] = ' (' . ((float) $this->localContentScore * 100) . '%)';
 
@@ -316,7 +318,7 @@ class H5P extends AbstractStatement
 
         $row = $db->fetchAssoc($res);
 
-        return ($row['title'] ?? false) ? ': ' . $row['title'] : '';
+        return ($row['title'] ?? false) ? ' — ' . $row['title'] : '';
     }
 
     /**
@@ -477,22 +479,22 @@ class H5P extends AbstractStatement
 
                 switch (true) {
 
-                    case in_array($key, ['success', 'completion']):
+                    case in_array($key, ['success', 'completion', 'duration']):
 
-                        $value = "true" === filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = filter_var($value, FILTER_SANITIZE_STRING);
 
                         break;
 
                     case $key === 'response':
 
-                        $value = (int) $value === filter_var($value, FILTER_SANITIZE_NUMBER_INT) ? (int) $value : null;
+                        $value = filter_var($value, FILTER_SANITIZE_NUMBER_INT);
 
                         break;
 
                     case in_array($key, ['min', 'max', 'raw', 'scaled']):
 
-                        $value = (float) $value === filter_var($value,
-                            FILTER_SANITIZE_NUMBER_FLOAT) ? (float) $value : null;
+                        $value = filter_var($value,FILTER_SANITIZE_NUMBER_FLOAT);
+                        //(float) $value === filter_var($value,FILTER_SANITIZE_NUMBER_FLOAT) ? (float) $value : null;
 
                         break;
 

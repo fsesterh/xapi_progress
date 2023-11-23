@@ -8,7 +8,7 @@ use ILIAS\Plugin\XapiProgress\Event\Services\Tracking\SendAllStatements;
 #use ILIAS\Plugin\XapiProgress\XapiProgressRouterGUI;
 use ILIAS\Plugins\XapiProgress\Router\HandlePsr7XapiRequest;
 use ILIAS\GlobalScreen\Scope\MainMenu\Provider\AbstractStaticPluginMainMenuProvider;
-
+use ILIAS\Plugin\XapiProgress\Xapi\Request\XapiRequest;
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
@@ -51,32 +51,13 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
 
 
-
-//    public static function initGlobal(Container $DIC, $a_name, $a_class, $a_source_file = null)
-//    {
-//        if ($a_source_file) {
-//            include_once $a_source_file;
-//            $GLOBALS[$a_name] = new $a_class;
-//        } else {
-//            $GLOBALS[$a_name] = $a_class;
-//        }
-//
-//        $DIC[$a_name] = function ($c) use ($a_name) {
-//            return $GLOBALS[$a_name];
-//        };
-//
-//
-//    }
-
     /**
      * @inheritdoc
      */
 	public function __construct()
     {
 
-        global $DIC; /** @var Container $DIC */
-
-        #self::initGlobal($DIC,'xApi', 'ILIAS\Plugins\XapiProgress\DI\CmiXapi\Extension', 'Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/src/DI/CmiXapi/Extension.php');
+        global $DIC;
 
         $this->dic = $DIC;
 
@@ -87,23 +68,6 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
         $component_repository = $DIC['component.repository'];
         parent::__construct($this->dic->database(),$component_repository,self::PLUGIN_ID);
 
-
-//		$this->HandlePsr7XapiRequest = function() { return null; };
-//
-//        $cmd = $this->dic->http()->request()->getQueryParams()['cmd'] ?? '';
-//
-//        if(!$this->isHandlePsr7XapiRequest && php_sapi_name() !== "cli" && 'invokeServer' !== $cmd) {
-//
-//            $this->isHandlePsr7XapiRequest = true;
-//
-//            // todo check functionality of fixUiTemplate
-//            HandlePsr7XapiRequest::fixUITemplateInCronContext();
-//
-//            $this->HandlePsr7XapiRequest = function() { return new HandlePsr7XapiRequest($this); };
-//
-//            #new HandlePsr7XapiRequest($this);
-//        }
-
     }
 
 
@@ -113,18 +77,6 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
     public function __destruct()
     {
 
-//        call_user_func($this->HandlePsr7XapiRequest);
-//
-//        $this->HandlePsr7XapiRequest = function() { return null; };
-
-        /*
-        if($this->methodCallable) {
-            usleep(self::$TIME_BEFORE_DELETE * 1000 + 500);
-            $this->dic->logger()->root()->log("[PLUGIN EVENT HANDLER] ########################### [PLUGIN EVENT HANDLER] deleteAllQueueEntriesByStateDeletable !DEACTIVATED! see destructor of plugin class");
-            $this->deleteAllQueueEntriesByStateDeletable();
-            $this->methodCallable--;
-        }
-        */
     }
 
     public function getCronJobInstances() : array
@@ -170,7 +122,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
     public static function getLrsType() : ?ilCmiXapiLrsType
     {
-        global $DIC; /** @var Container $DIC */
+        global $DIC;
 
         $lrsTypeId = $DIC->settings()->get(self::PLUGIN_ID . '__lrs_type_id', false);
 
@@ -310,6 +262,23 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
                         $this->dic->logger()->root()->debug('#################### XapiProgress handleEvent addInitialDbEntrty: ' . $queueId);
 
+                        $lrsType = \ilXapiProgressPlugin::getLrsType();
+
+                        $lrsRequest = new XapiRequest(
+                            $lrsType->getLrsEndpointStatementsLink(),
+                            $lrsType->getLrsKey(),
+                            $lrsType->getLrsSecret()
+                        );
+                        $statusLrsRequest = $lrsRequest->sendStatement($this->statement);
+                        if($statusLrsRequest){
+                            $this->dic->logger()->root()->debug('#################### SUCCESS sendStatement instantly with queueId: ' . $queueId);
+                            $this->deleteQueueEntryById($queueId);
+                        } else {
+                            $this->updateQueueEntryWithStateAndFailedDateById($queueId, self::$STATE_CRON_EXEC_1, date('Y-m-d H:i:s'));
+                            $this->dic->logger()->root()->debug('#################### FAILED sendStatement instantly with queueId: ' . $queueId);
+                        }
+
+/*
                         $ns = implode('\\', [
                             'ILIAS\Plugin\XapiProgress',
                             'Event',
@@ -318,7 +287,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
                         ]);
 
                         $this->execTask($ns, $queueId);
-
+*/
                     }
 
                     break;
@@ -328,35 +297,35 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
     }
 
 
-    public function execTask(string $ns, int $queueId) : bool
-    {
-        if(array_key_exists($ns, $this->taskExec)) {
-
-            return true;
-
-        } else {
-
-            $this->taskExec[$ns] = microtime();
-
-            try {
-
-                #self::endpointCall(XapiProgressRouterGUI::EXEC_BT, ['queue_id' => $queueId, 'event' => $ns]);
-
-                /** @var H5P|SendAllStatements|UpdateStatus $ns */
-                new $ns($queueId);
-
-            } catch (Exception $e) {
-
-                unset($this->taskExec[$ns]);
-
-                $this->dic->logger()->root()->dump($e);
-
-            }
-
-        }
-
-        return true;
-    }
+//    public function execTask(string $ns, int $queueId) : bool
+//    {
+//        if(array_key_exists($ns, $this->taskExec)) {
+//
+//            return true;
+//
+//        } else {
+//
+//            $this->taskExec[$ns] = microtime();
+//
+//            try {
+//
+//                #self::endpointCall(XapiProgressRouterGUI::EXEC_BT, ['queue_id' => $queueId, 'event' => $ns]);
+//
+//                /** @var H5P|SendAllStatements|UpdateStatus $ns */
+//                new $ns($queueId);
+//
+//            } catch (Exception $e) {
+//
+//                unset($this->taskExec[$ns]);
+//
+//                $this->dic->logger()->root()->dump($e);
+//
+//            }
+//
+//        }
+//
+//        return true;
+//    }
 
 
     public function privacyAllowed(array $param) : bool

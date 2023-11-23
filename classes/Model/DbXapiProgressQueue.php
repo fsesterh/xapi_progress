@@ -76,7 +76,7 @@ trait DbXapiProgressQueue
 
         $param['date'] = $param['date'] ?? date('Y-m-d H:i:s');
 
-        $statement = $param['statement'] ?? in_array($param['event'], \ilXapiProgressPlugin::getDefaultEvents()) ? '' : XapiStatementBuilder::getInstance($param['event'])->buildPostBody($param);
+        $this->statement = $param['statement'] ?? in_array($param['event'], \ilXapiProgressPlugin::getDefaultEvents()) ? '' : XapiStatementBuilder::getInstance($param['event'])->buildPostBody($param);
 
         unset($param['statement']);
 
@@ -91,7 +91,7 @@ trait DbXapiProgressQueue
             'bucket_id' => array('integer', $param['bucket_id'] ?? null),
             'date_failed' => array('timestamp', null),
             'parameter' => array('text', json_encode($param)),
-            'statement' => array('text', $statement)
+            'statement' => array('text', $this->statement)
         ];
 
         if ($this->dic->database()->insert(self::$DB_TBL_NAME_EVENTS2LRS_QUEUE, $values)) {

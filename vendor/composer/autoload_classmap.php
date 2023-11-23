@@ -54,7 +54,7 @@ return array(
     'XapiProgressRouterGUI' => $baseDir . '/classes/Router/class.XapiProgressRouterGUI.php',
     'ilXapiProgressAccess' => $baseDir . '/classes/class.ilXapiProgressAccess.php',
     'ilXapiProgressAsyncCron' => $baseDir . '/classes/class.ilXapiProgressAsyncCron.php',
-    'ilXapiProgressConfig' => $baseDir . '/classes/ilXapiProgressConfig.php',
+    'ilXapiProgressConfig' => $baseDir . '/classes/class.ilXapiProgressConfig.php',
     'ilXapiProgressConfigGUI' => $baseDir . '/classes/class.ilXapiProgressConfigGUI.php',
     'ilXapiProgressCron' => $baseDir . '/classes/class.ilXapiProgressCron.php',
     'ilXapiProgressFormatter' => $baseDir . '/classes/class.ilXapiProgressFormatter.php',

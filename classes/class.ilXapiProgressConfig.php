@@ -22,4 +22,9 @@ class ilXapiProgressConfig
         $DIC->settings()->set(self::PREFIX. "_" . $key, $value);
     }
 
+    public static function getExtendedNames() : bool
+    {
+        return false;
+    }
+
 }

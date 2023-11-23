@@ -21,3 +21,8 @@ lrs_type_not_set#:#kein LRS ausgewählt
 not_supported_cmd#:#Folgende Aktion wurde nicht ausgeführt:
 async_cronjob_title#:#asyncXapiProgress
 async_cronjob_description#:#UI-Based Cronjob, zum Versand von Statements
+after_change_time_diff_min#:#Mindestzeit
+after_change_time_diff_min_info#:#Minimal verstrichene Zeit in Sekunden bevor ein Statement mit der Gesamtzeit in übergeordneten Containerobjekten gesendet wird. Zur Reduzierung der Systemlast geben Sie einen höheren Wert an.
+read_counter_time_diff_min#:#Mindestzeit
+read_counter_time_diff_min_info#:#Minimal verstrichene Zeit in Sekunden bevor ein Statement mit der neuen Gesamtzeit für ein Objekt gesendet wird. Bei erstmaligem Aufruf wird das Statement stets gesendet.
+configuration#:#Basiskonfiguration

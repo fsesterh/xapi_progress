@@ -183,8 +183,7 @@ class ilChangeEvent
              * @author Internetlehrer GmbH
              * @package XapiProgress
              */
-            //todo setting
-            if ($time_diff > 0) {
+            if ($time_diff >= (int) $DIC->settings()->get('read_counter_time_diff_min', "1")) {
                 $DIC->logger()->root()->debug('############## Plugins/XapiProgress readCounterChange 1');
 
                 $DIC->event()->raise(
@@ -311,9 +310,8 @@ class ilChangeEvent
                              * @author Internetlehrer GmbH
                              * @package XapiProgress
                              */
-                            //todo setting
-                            if((int) $time_diff > 0) {
-                                $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 3');
+                            if ($time_diff >= (int) $DIC->settings()->get('after_change_time_diff_min', "1")) {
+                                $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 1');
                                 $DIC->event()->raise(
                                     'Services/Tracking',
                                     'afterChangeEvent',
@@ -368,7 +366,7 @@ class ilChangeEvent
                              * @author Internetlehrer GmbH
                              * @package XapiProgress
                              */
-                            $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 4');
+                            $DIC->logger()->root()->debug('############## Plugins/XapiProgress afterChangeEvent 2');
                             $DIC->event()->raise(
                                 'Services/Tracking',
                                 'afterChangeEvent',

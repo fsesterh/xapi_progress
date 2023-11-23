@@ -84,6 +84,6 @@ class TrackIliasLearningModulePageAccess extends AbstractStatement
 
         $row = $db->fetchAssoc($res);
 
-        return ($row['title'] ?? false) ? ': ' . $row['title'] : '';
+        return ($row['title'] ?? false) ? ' — ' . $row['title'] : '';
     }
 }

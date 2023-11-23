@@ -136,7 +136,7 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
     {
         if($tab) {
 
-            $this->tabs->addTab('tab_lrs_type', 'LRS',
+            $this->tabs->addTab('tab_lrs_type', $this->plugin_object->txt('configuration'),
                 $this->ctrl->getLinkTarget($this, 'tab_lrs_type')
             );
 
@@ -266,8 +266,8 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
             }
 
-            $item = new ilCheckboxInputGUI($event, 'event[]');
-            $item->setValue($event);
+            $item = new ilCheckboxInputGUI($event, $event);
+            $item->setInfo($this->plugin_object->txt($event . '_info'));
             /*
             if(in_array($event, $defaultEvents)) {
                 $item->setChecked(true);
@@ -275,30 +275,43 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
             }*/
             if(in_array($event, $this->readEvents())) {
                 $item->setChecked(true);
+                $item->setValue("1");
             }
-
-            $item->setInfo($this->plugin_object->txt($event . '_info'));
-
-//            if ($event == 'readCounterChange') {
+            if ($event == 'afterChangeEvent') {
+                $ni = new ilNumberInputGUI($this->plugin_object->txt('after_change_time_diff_min'),'after_change_time_diff_min');
+                $ni->setValue((string) $this->dic->settings()->get('after_change_time_diff_min', "1"));
+                $ni->setMaxLength(4);
+                $ni->setSize(4);
+                $ni->setInfo($this->plugin_object->txt('after_change_time_diff_min_info'));
+                $item->addSubItem($ni);
+            }
+            if ($event == 'readCounterChange') {
+                $ni = new ilNumberInputGUI($this->plugin_object->txt('read_counter_time_diff_min'),'read_counter_time_diff_min');
+                $ni->setValue((string) $this->dic->settings()->get('read_counter_time_diff_min', "1"));
+                $ni->setMaxLength(4);
+                $ni->setSize(4);
+                $ni->setInfo($this->plugin_object->txt('read_counter_time_diff_min_info'));
+                $item->addSubItem($ni);
 //                $ni = new ilNumberInputGUI($this->plugin_object->txt('tracking_time_span_max'),'tracking_time_span_max');
 //                $ni->setValue((string) $this->dic->settings()->get('tracking_time_span_max', 3600));
 //                $ni->setMaxLength(6);
 //                $ni->setSize(6);
 //                $ni->setInfo($this->plugin_object->txt('tracking_time_span_max_info'));
 //                $item->addSubItem($ni);
-//            }
+            }
+
             $form->addItem($item);
         } // EOF foreach ($allEvents as $allEvent)
 
-        foreach ($defaultEvents as $event) {
-
-            $item = new ilHiddenInputGUI('event[]');
-
-            $item->setValue($event);
-
-            $form->addItem($item);
-
-        } // EOF foreach ($defaultEvents as $allEvent)
+//        foreach ($defaultEvents as $event) {
+//
+//            $item = new ilHiddenInputGUI('event[]');
+//
+//            $item->setValue($event);
+//
+//            $form->addItem($item);
+//
+//        } // EOF foreach ($defaultEvents as $allEvent)
 
         return $form;
     }
@@ -314,10 +327,27 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
             $this->tabEvents($form);
         }
 
-        $this->writeEvents($form->getInput('event') ?? []);
+        $events = [];
+        $allEvents = array_keys(\ILIAS\Plugin\XapiProgress\Task\TaskManager::getEventTask());
+
+        foreach ($allEvents as $event) {
+            if($form->getInput($event) !== null && $form->getInput($event) == "1") {
+                $events[] = $event;
+            }
+        }
+        $this->settings->set($this->plugin_object->getId() . '__events', json_encode($events));
+
+
 //        if($form->getInput('tracking_time_span_max') !== null && $form->getInput('tracking_time_span_max') !== '') {
 //            $this->settings->set('tracking_time_span_max', $form->getInput('tracking_time_span_max'));
 //        }
+        if($form->getInput('after_change_time_diff_min') !== null && $form->getInput('after_change_time_diff_min') !== '') {
+            $this->settings->set('after_change_time_diff_min', (string) $form->getInput('after_change_time_diff_min'));
+        }
+
+        if($form->getInput('read_counter_time_diff_min') !== null && $form->getInput('read_counter_time_diff_min') !== '') {
+            $this->settings->set('read_counter_time_diff_min', (string) $form->getInput('read_counter_time_diff_min'));
+        }
 
         $this->ctrl->redirect($this, 'tab_events');
     }
@@ -327,14 +357,13 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         return json_decode($this->settings->get($this->plugin_object->getId() . '__events', 0));
     }
 
-    protected function writeEvents($events)
-    {
-        $defaultEvents = $this->plugin_object::getDefaultEvents();
-        $newEvents = array_diff($events, $defaultEvents, [""]);
-        $events = array_merge($defaultEvents, $newEvents);
-
-        $this->settings->set($this->plugin_object->getId() . '__events', json_encode($events));
-    }
+//    protected function writeEvents($events)
+//    {
+//        $defaultEvents = $this->plugin_object::getDefaultEvents();
+//        $newEvents = array_diff($events, $defaultEvents, [""]);
+//        $events = array_merge($defaultEvents, $newEvents);
+//        $this->settings->set($this->plugin_object->getId() . '__events', json_encode($events));
+//    }
 
 
     protected function tabTrackingVerbs(ilPropertyFormGUI $form = null) : void

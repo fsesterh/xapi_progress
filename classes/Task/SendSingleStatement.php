@@ -108,7 +108,7 @@ class SendSingleStatement extends AbstractJob
 
             $this->updateQueueEntryWithStateAndFailedDateById($this->queueId, self::$STATE_CRON_EXEC_1, date('Y-m-d H:i:s'));
 
-            $this->dic->logger()->root()->log('[BT JOB] ################## [BT JOB] FAILED sendStatement ');
+            $this->dic->logger()->root()->debug('[BT JOB] ################## [BT JOB] FAILED sendStatement ');
 
         }
 

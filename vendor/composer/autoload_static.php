@@ -55,7 +55,7 @@ class ComposerStaticInitdacb7ae323492253d5137d236e86ae1d
         'XapiProgressRouterGUI' => __DIR__ . '/../..' . '/classes/Router/class.XapiProgressRouterGUI.php',
         'ilXapiProgressAccess' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressAccess.php',
         'ilXapiProgressAsyncCron' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressAsyncCron.php',
-        'ilXapiProgressConfig' => __DIR__ . '/../..' . '/classes/ilXapiProgressConfig.php',
+        'ilXapiProgressConfig' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressConfig.php',
         'ilXapiProgressConfigGUI' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressConfigGUI.php',
         'ilXapiProgressCron' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressCron.php',
         'ilXapiProgressFormatter' => __DIR__ . '/../..' . '/classes/class.ilXapiProgressFormatter.php',
