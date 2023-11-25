@@ -98,3 +98,18 @@ $ilDB->createTable("xapip_data", $fields_data);
 $ilDB->addPrimaryKey("xapip_data", array("id"));
 $ilDB->createSequence("xapip_data");
 ?>
+<#3>
+<?php
+if ($ilDB->tableColumnExists('xapip_data', 'until')) {
+    $ilDB->dropTableColumn('xapip_data', 'until');
+}
+
+if (!$ilDB->tableColumnExists('xapip_data', 'until')) {
+    $ilDB->addTableColumn("xapip_data", "until", [
+        'type' => 'text',
+        'length' => 32,
+        'notnull' => true,
+        'default' => ''
+    ]);
+}
+?>

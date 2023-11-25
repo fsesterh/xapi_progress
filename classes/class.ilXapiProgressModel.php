@@ -19,7 +19,7 @@ abstract class ilXapiProgressModel {
 		$this->pl = ilXapiProgressPlugin::getInstance();
 		$this->user = $DIC->user();
 		$this->access = $DIC->access();
-		$this->log = ilLoggerFactory::getRootLogger(); // gibts da was fuer plugins?
+		$this->log = ilLoggerFactory::getRootLogger();
 	}
 
 
@@ -111,36 +111,40 @@ abstract class ilXapiProgressModel {
 		$limit = (string) ilXapiProgressConfig::LRS_STATEMENT_LIMIT;
 		$lrs = ilXapiProgressPlugin::getLrsType();
 //            $lrs = new ilCmiXapiLrsType($lrsTypeId);
-		$crsRefId = $_GET['ref_id'];
+		$crsRefId = $DIC->http()->wrapper()->query()->retrieve('ref_id',$DIC->refinery()->kindlyTo()->int());
 		$activityId = urlencode($this->getActivityIdForRefId($crsRefId));
 		$statementUrl = $lrs->getLrsEndpointStatementsLink();
 		$basicAuth = $lrs->getBasicAuth();
-		$lastStored = $this->getLastStored($crsRefId);
-		$this->log->log("lastStored: " . $lastStored);
+        $exceptStatementIds = [];
+        $checkAr = $this->getLastStatements($crsRefId);
+		$until = $checkAr["until"];
+//        die($until);
+		$this->log->debug("lastStored: " . $until);
 		// get all data
+
+//$lastStored='2023-11-23T22:01:05.496Z';
+
 		// asc not desc
-		if ($lastStored == "") {
+		if ($until == "") {
 			$url = "{$statementUrl}?activity={$activityId}&related_activities=true&ascending=true&limit={$limit}";
 		} else { // get all since lastStored
-			$url = "{$statementUrl}?activity={$activityId}&related_activities=true&ascending=true&limit={$limit}&since=".urlencode($lastStored);
+			$url = "{$statementUrl}?activity={$activityId}&related_activities=true&ascending=true&limit={$limit}&since=".urlencode($until);
+            $exceptStatementIds = $checkAr["exceptStatementIds"];//explode(" ",$checkAr["exceptStatementIds"]);
 		}
-		$this->log->log($url);
+		$this->log->debug($url);
 
-		// ToDo: update setup
-		include_once './Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/classes/class.ilXapiProgressRequest.php';
-		
 		$req = new ilXapiProgressRequest($basicAuth);
 		$body = $req->queryReport($url);
-		$this->getFullData($body, $statementUrl, $crsRefId, $lrs->getTypeId(), $req);
+		$this->getFullData($body, $statementUrl, $crsRefId, $lrs->getTypeId(), $req, $exceptStatementIds);
 		// write to file
 		//file_put_contents("{$this->pl->getDirectory()}/data/{$crsRefId}.js","const statements={$this->getData($crsRefId)};");
     }
 
-	private function getFullData(string $body, string $statementUrl, int $crsRefId, int $lrsTypeId, $req): void {
+	private function getFullData(string $body, string $statementUrl, int $crsRefId, int $lrsTypeId, $req, array $exceptStatementIds): void {
 		try {
 			$obj = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
 			if (count($obj->statements) == 0) {
-				$this->log->log("no statments found");
+				$this->log->debug("no statements found");
 				return;
 			}
 		}
@@ -150,14 +154,27 @@ abstract class ilXapiProgressModel {
 			return;
 		}
 		
-		$lastStored = $obj->statements[0]->stored;
-		$lastStatementDateTime = ilCmiXapiDateTime::fromXapiTimestamp($lastStored)->get(IL_CAL_DATETIME);
-		$ret = preg_match('/(\.\d+)Z$/', $lastStored, $matches);
-		if ($ret == 1) {
-			$lastStatementDateTime .= $matches[1];
-		}
-		$this->storeStatements($lastStatementDateTime, $lastStored, $crsRefId, $lrsTypeId, $obj);
-		
+//		$lastStored = $obj->statements[0]->stored;
+//		$lastStatementDateTime = ilCmiXapiDateTime::fromXapiTimestamp($lastStored)->get(IL_CAL_DATETIME);
+//		$ret = preg_match('/(\.\d+)Z$/', $lastStored, $matches);
+////die($lastStored . ' m:'.$matches[1].' r'.$ret);
+//		if ($ret == 1) {
+//			$lastStatementDateTime .= $matches[1];
+//		}
+        $lastStatementDateTime = $obj->statements[count($obj->statements)-1]->timestamp;
+
+        if (count($exceptStatementIds) > 0) {
+            for ($i=0; count($obj->statements); $i++) {
+                if(in_array($obj->statements[$i]->id, $exceptStatementIds)){
+                    unset($obj->statements[$i]);
+                }
+            }
+        }
+
+        if (count($obj->statements) > 0) {
+            $this->storeStatements($lastStatementDateTime, $crsRefId, $lrsTypeId, $obj);
+        }
+
 		if (!empty($obj->more)) {
 			$more = explode("?",$obj->more);
 			if (count($more) != 2) {
@@ -166,7 +183,7 @@ abstract class ilXapiProgressModel {
 			}
 			$url = "{$statementUrl}?{$more[1]}";
 			$body = $req->queryReport($url);
-			$this->getFullData($body, $statementUrl, $crsRefId, $lrsTypeId, $req);
+			$this->getFullData($body, $statementUrl, $crsRefId, $lrsTypeId, $req, $exceptStatementIds);
 		}
 	}
 	
@@ -177,7 +194,7 @@ abstract class ilXapiProgressModel {
 		return ilLink::_getLink($refId, $objType) . "&obj_id_lrs=" . $objId;
 	}
 
-	private function storeStatements(string $lastStatementDateTime, string $lastStored, int $crsRefId, int $lrsTypeId, $obj): void
+	private function storeStatements(string $lastStatementDateTime, int $crsRefId, int $lrsTypeId, $obj): void
 	{
 		global $DIC;
         $ilDB = $DIC->database();
@@ -186,24 +203,37 @@ abstract class ilXapiProgressModel {
             'id' => array('integer', $id),
 			'crs_id' => array('integer', $crsRefId),
             'lrs_type_id' => array('integer', $lrsTypeId),
-            'until' => array('timestamp', $lastStatementDateTime),
-            'data' => array('text', json_encode($obj->statements)),
-            'stored' => array('text', $lastStored)
+            'until' => array('string', $lastStatementDateTime),
+            'data' => array('text', json_encode($obj->statements))
         ));
 	}
 
-	private function getLastStored(int $crsId): string
+	private function getLastStatements(int $crsId): array
 	{
 		global $DIC;
+        $checkAr = [];
+        $until = "";
+        $exceptStatementIds = [];
         $ilDB = $DIC->database();
-		$query = "SELECT stored FROM xapip_data WHERE crs_id=" . $crsId . " ORDER by id DESC";
+		$query = "SELECT until,data FROM xapip_data WHERE crs_id=" . $crsId . " ORDER by id DESC LIMIT 1";
         $result = $ilDB->query($query);
         $row = $ilDB->fetchAssoc($result);
 		if ($row != null) {
-			return $row['stored'];
-		} else {
-			return "";
+            $until = (string) $row['until'];
+            $statements = json_decode((string) $row['data'], false, 512, 0);
+
+            if(is_array($statements)){
+                foreach ($statements as $statement) {
+                    if ($statement->timestamp == $until) {
+                        $exceptStatementIds[] = (string) $statement->id;
+                    }
+                }
+            }
 		}
+
+        $checkAr['until'] = $until;
+        $checkAr['exceptStatementIds'] = $exceptStatementIds;
+        return $checkAr;
 	}
 
 	private function normalizeData($dataRow) : void
@@ -212,7 +242,7 @@ abstract class ilXapiProgressModel {
 		try {
 			$obj = json_decode($dataRow, false, 512, JSON_THROW_ON_ERROR);
 			if (count($obj->statements) == 0) {
-				$this->log->log("no statments found");
+				$this->log->debug("no statments found");
 				return;
 			}
 		}
@@ -221,7 +251,7 @@ abstract class ilXapiProgressModel {
 			$this->log->error($dataRow);
 			return;
 		}
-		$this->log->log(var_export($obj,true));
+		$this->log->debug(var_export($obj,true));
 	}
 	
 	public static function getData(int $crsId): string
