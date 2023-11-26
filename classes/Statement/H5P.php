@@ -479,7 +479,16 @@ class H5P extends AbstractStatement
 
                 switch (true) {
 
-                    case in_array($key, ['success', 'completion', 'duration']):
+                    case in_array($key, ['success']):
+
+                        if (filter_var($value, FILTER_SANITIZE_STRING) == "true") {
+                            $value = true;
+                        } else {
+                            $value = false;
+                        }
+                        break;
+
+                    case in_array($key, ['completion', 'duration']):
 
                         $value = filter_var($value, FILTER_SANITIZE_STRING);
 

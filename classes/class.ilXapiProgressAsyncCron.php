@@ -41,17 +41,17 @@ class ilXapiProgressAsyncCron extends ilCronJob
 
     public function getTitle() : string
     {
-        return $this->dic->language()->txt("cron_crnhk_xapip_async_cronjob_title");
+        return $this->dic->language()->txt("ui_uihk_xapip_async_cronjob_title");
     }
 
     public function getDescription() : string
     {
-        return $this->dic->language()->txt("cron_crnhk_xapip_async_cronjob_description");
+        return $this->dic->language()->txt("ui_uihk_xapip_async_cronjob_description");
     }
 
     public function getDefaultScheduleType() : int
     {
-        return self::SCHEDULE_TYPE_YEARLY;
+        return self::SCHEDULE_TYPE_DAILY;
     }
 
     public function getDefaultScheduleValue(): int

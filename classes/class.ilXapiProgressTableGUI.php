@@ -59,7 +59,7 @@ class ilXapiProgressTableGUI extends ilTable2GUI {
 
         if( $this->parent_obj->hasAvailableLrsTypes() ) {
 
-            $this->addMultiCommand('send_failed_statements', $this->lng->txt('cron_crnhk_xapip_send_failed_statements'));
+            $this->addMultiCommand('send_failed_statements', $this->lng->txt('ui_uihk_xapip_send_failed_statements'));
         }
 
         $this->addMultiCommand('confirm_delete_statements', $this->lng->txt('delete'));
@@ -84,19 +84,19 @@ class ilXapiProgressTableGUI extends ilTable2GUI {
 
         #$this->addColumn($lng->txt('state'), 'state', '5%');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_date_failed'), 'date_failed', '');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_date_failed'), 'date_failed', '');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_event'), 'event', '');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_event'), 'event', '');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_date'), 'date', '');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_date'), 'date', '');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_ref_id'), 'ref_id', '5%');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_ref_id'), 'ref_id', '5%');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_obj_id'), 'obj_id', '5%');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_obj_id'), 'obj_id', '5%');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_usr_id'), 'usr_id', '5%');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_usr_id'), 'usr_id', '5%');
 
-        $this->addColumn($this->lng->txt('cron_crnhk_xapip_statement'), '', '');
+        $this->addColumn($this->lng->txt('ui_uihk_xapip_statement'), '', '');
 
     }
 
@@ -157,14 +157,14 @@ class ilXapiProgressTableGUI extends ilTable2GUI {
             "date_failed",
             ilTable2GUI::FILTER_DATE,
             false,
-            $this->lng->txt("cron_crnhk_xapip_date_failed")
+            $this->lng->txt("ui_uihk_xapip_date_failed")
         );
 
         $this->filter["obj_id"] = $this->addFilterItemByMetaType(
             "obj_id",
             ilTable2GUI::FILTER_TEXT,
             false,
-            $this->lng->txt("cron_crnhk_xapip_obj_id")
+            $this->lng->txt("ui_uihk_xapip_obj_id")
         );
 
             #$this->addFilterItem($this->filter["period"]);

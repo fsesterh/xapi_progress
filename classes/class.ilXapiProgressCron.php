@@ -38,7 +38,7 @@ class ilXapiProgressCron extends ilCronJob
 
     public function getDescription() : string
     {
-        return $this->dic->language()->txt("cron_crnhk_xapip_cronjob_description");
+        return $this->dic->language()->txt("ui_uihk_xapip_cronjob_description");
     }
 
     public function getDefaultScheduleType() : int

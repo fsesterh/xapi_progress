@@ -113,3 +113,104 @@ if (!$ilDB->tableColumnExists('xapip_data', 'until')) {
     ]);
 }
 ?>
+<#4>
+<?php
+if(!$ilDB->tableExists('xapip_consent_log')) {
+    $fields_data = array(
+        'usr_id' => array(
+            'type' => 'integer',
+            'length' => 4,
+            'notnull' => true
+        ),
+        'ref_id' => array(
+            'type' => 'integer',
+            'length' => 4,
+            'notnull' => true
+        ),
+        'status' => array(
+            'type' => 'integer',
+            'length' => 1,
+            'notnull' => true,
+            'default' => 0
+        ),
+        'log_date' => array(
+            'type' => 'timestamp',
+            'notnull' => true,
+        )
+    );
+    $ilDB->createTable("xapip_consent_log", $fields_data);
+    $ilDB->addPrimaryKey("xapip_consent_log", array("usr_id", 'ref_id', 'log_date'));
+}
+?>
+<#5>
+<?php
+if(!$ilDB->tableExists('xapip_settings')) {
+    $fields_data = array(
+        'id' => array(
+            'type' => 'integer',
+            'length' => 2,
+            'notnull' => true,
+            'default' => 1
+        ),
+        'lrs_type_id' => array(
+            'type' => 'integer',
+            'length' => 4,
+            'notnull' => true,
+            'default' => 0
+        ),
+        'only_course' => array(
+            'type' => 'integer',
+            'length' => 1,
+            'notnull' => true,
+            'default' => 1
+        ),
+        'courses' => array(
+            'type' => 'clob',
+            'notnull' => false
+        ),
+        'need_consent' => array(
+            'type' => 'integer',
+            'length' => 1,
+            'notnull' => true,
+            'default' => 0
+        ),
+        'data_delete' => array(
+            'type' => 'integer',
+            'length' => 1,
+            'notnull' => true,
+            'default' => 0
+        ),
+        'restricted_user_access' => array(
+            'type' => 'integer',
+            'length' => 1,
+            'notnull' => true,
+            'default' => 1
+        ),
+        'events' => array(
+            'type' => 'text',
+            'length' => 1024,
+            'notnull' => true,
+            'default' => ''
+        ),
+        'h5p_verbs' => array(
+            'type' => 'text',
+            'length' => 1024,
+            'notnull' => true,
+            'default' => ''
+        ),
+        'usr_id' => array (
+            'type' => 'integer',
+            'notnull' => true,
+            'length' => 4,
+            'default' => 0
+        ),
+        'updated' => array(
+            'type' => 'timestamp',
+            'notnull' => true
+        )
+    );
+    $ilDB->createTable("xapip_settings", $fields_data);
+    $ilDB->addPrimaryKey("xapip_settings", array("id"));
+    $ilDB->createSequence('xapip_settings');
+}
+?>

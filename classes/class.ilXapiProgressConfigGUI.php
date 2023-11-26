@@ -42,6 +42,8 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
     private bool $isPostRequestAllowed;
 
+    private ilXapiProgressConfig $config;
+
 
     use DbXapiProgressQueue;
 
@@ -62,6 +64,8 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         $this->settings = $this->dic->settings();
 
         $this->isPostRequestAllowed = $this->hasAvailableLrsTypes();
+
+        $this->config = new ilXapiProgressConfig();
 
     }
 
@@ -140,17 +144,20 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
                 $this->ctrl->getLinkTarget($this, 'tab_lrs_type')
             );
 
-            $this->tabs->addTab('tab_events', 'Events',
-                $this->ctrl->getLinkTarget($this, 'tab_events')
-            );
+            if($this->config->getLrsTypeId() != null) {
 
-            $this->tabs->addTab('tab_tracking_verbs', 'Verbs',
-                $this->ctrl->getLinkTarget($this, 'tab_tracking_verbs')
-            );
+                $this->tabs->addTab('tab_events', 'Events',
+                    $this->ctrl->getLinkTarget($this, 'tab_events')
+                );
 
-            $this->tabs->addTab('tab_failed_statements', 'Statements',
-                $this->ctrl->getLinkTarget($this, 'tab_failed_statements')
-            );
+                $this->tabs->addTab('tab_tracking_verbs', $this->plugin_object->txt('h5pverbs'),
+                    $this->ctrl->getLinkTarget($this, 'tab_tracking_verbs')
+                );
+
+                $this->tabs->addTab('tab_failed_statements', 'Statements',
+                    $this->ctrl->getLinkTarget($this, 'tab_failed_statements')
+                );
+            }
 
             /*
             $this->tabs->addNonTabbedLink('tab_xapi_endpoint', ilXapiEndpointPlugin::PLUGIN_NAME,
@@ -180,22 +187,46 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         $form->setFormAction($DIC->ctrl()->getFormAction($this));
         $form->addCommandButton('save_lrs_type', $this->lng->txt('save'));
 
-        $form->setTitle('Configuration');
+        $form->setTitle($this->plugin_object->txt('configuration'));
 
-        $item = new ilRadioGroupInputGUI('LRS-Type', 'lrs_type_id');
+        $ne = new ilNonEditableValueGUI($this->plugin_object->txt("last_update"), "");
+        $ne->setValue($this->config->getLastUpdateBy());
+        $form->addItem($ne);
+
+        $item = new ilRadioGroupInputGUI($this->plugin_object->txt('lrs_type'), 'lrs_type_id');
         $item->setRequired(true);
-
-        #$types = ilPluginAdmin::isPluginActive("xxcf") ? ilXapiProgressChangesQueue::getTypesData() : ilCmiXapiLrsTypeList::getTypesData(false);
         $types = ilCmiXapiLrsTypeList::getTypesData(false);
-
         foreach ($types as $type)
         {
             $option = new ilRadioOption($type['title'], $type['type_id'], $type['description']);
             $item->addOption($option);
         }
+        if ($this->config->getLrsTypeId() != null) {
+            $item->setValue($this->config->getLrsTypeId());
+        }
+        $form->addItem($item);
 
-        $item->setValue($this->readLrsTypeId());
+        $item = new ilCheckboxInputGUI('only_course','only_course');
+        $item->setInfo('only_course_info');
 
+        $courses = new ilTextAreaInputGUI('select_courses', 'courses');
+        $courses->setInfo('select_courses_info');
+        $item->addSubItem($courses);
+
+        $consent = new ilCheckboxInputGUI('need_consent', 'need_consent');
+        $consent->setInfo('need_consent_info');
+        $item->addSubItem($consent);
+
+        $delete = new ilRadioGroupInputGUI('data_delete', 'data_delete');
+        $delete->setInfo('data_delete_info');
+        $option = new ilRadioOption('delete_never', $this->config::DELETE_NEVER);
+        $delete->addOption($option);
+        $option = new ilRadioOption('delete_obj_deleted', $this->config::DELETE_OBJ_DELETED);
+        $delete->addOption($option);
+        $option = new ilRadioOption('delete_obj_trash', $this->config::DELETE_OBJ_TRASH);
+        $delete->addOption($option);
+        $item->setValue($this->config->getDataDelete());
+        $item->addSubItem($delete);
         $form->addItem($item);
 
         return $form;
@@ -214,27 +245,35 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
         $form = $this->buildFormLrsType();
 
-        if( !$form->checkInput() )
-        {
+        if( !$form->checkInput() ) {
             $this->tabLrsType($form);
         } else {
+            $cfailure = [];
+            $courses = [];
+            $sCourses = rtrim((string) str_replace(["\n","\r"," "],'',$form->getInput('courses')),',');
+            if ($sCourses != '') {
+            $courses = explode(',', $sCourses);
+            for ($i=0; $i<count($courses); $i++) {
+                if (!is_numeric($courses[$i])) {
+                    $cfailure[] = $courses[$i];
+                }
+            }
+            }
+            if (count($cfailure) > 0) {
+                $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("courses_failure"). ' ' .implode(',',$cfailure), true);
+            } else {
+//                die(var_dump($courses));
+                $this->config->setLrsTypeId((int) $form->getInput('lrs_type_id'));
+                $this->config->setOnlyCourse((bool) $form->getInput('only_course'));
+                $this->config->setCourses($courses);
+                $this->config->setNeedConsent((bool) $form->getInput('need_constent'));
+                $this->config->setDataDelete((int) $form->getInput('data_delete'));
 
-
-            $this->writeLrsTypeId($form->getInput('lrs_type_id'));
-
+                $this->config->save();
+            }
         }
 
         $DIC->ctrl()->redirect($this, 'tab_lrs_type');
-    }
-
-    protected function readLrsTypeId() : ?string
-    {
-        return $this->settings->get($this->plugin_object->getId() . '__lrs_type_id', 0);
-    }
-
-    protected function writeLrsTypeId($lrsTypeId)
-    {
-        $this->settings->set($this->plugin_object->getId() . '__lrs_type_id', $lrsTypeId);
     }
 
 
@@ -245,7 +284,10 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
     protected function buildFormEvents(): ilPropertyFormGUI
     {
-        $this->plugin_object = new ilXapiProgressPlugin();
+        if($this->config->getLrsTypeId() == null) {
+            $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("lrs_type_not_set"), true);
+        }
+        //$this->plugin_object = new ilXapiProgressPlugin();
 
         $form = new ilPropertyFormGUI();
 
@@ -254,28 +296,21 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
         $form->setTitle('Events');
 
-        $allEvents = array_keys(\ILIAS\Plugin\XapiProgress\Task\TaskManager::getEventTask());
+        $allEvents = array_keys($this->config->getPossibleEvents());
 
         $defaultEvents = $this->plugin_object::getDefaultEvents();
 
         foreach ($allEvents as $event) {
 
             if(in_array($event, $defaultEvents)) {
-
                 continue;
-
             }
 
             $item = new ilCheckboxInputGUI($event, $event);
             $item->setInfo($this->plugin_object->txt($event . '_info'));
-            /*
-            if(in_array($event, $defaultEvents)) {
+            $item->setValue("1");
+            if(in_array($event, $this->config->getEvents())) {
                 $item->setChecked(true);
-                $item->setDisabled(true);
-            }*/
-            if(in_array($event, $this->readEvents())) {
-                $item->setChecked(true);
-                $item->setValue("1");
             }
             if ($event == 'afterChangeEvent') {
                 $ni = new ilNumberInputGUI($this->plugin_object->txt('after_change_time_diff_min'),'after_change_time_diff_min');
@@ -328,15 +363,19 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         }
 
         $events = [];
-        $allEvents = array_keys(\ILIAS\Plugin\XapiProgress\Task\TaskManager::getEventTask());
+        $allEvents = array_keys($this->config->getPossibleEvents());
 
         foreach ($allEvents as $event) {
             if($form->getInput($event) !== null && $form->getInput($event) == "1") {
                 $events[] = $event;
             }
         }
-        $this->settings->set($this->plugin_object->getId() . '__events', json_encode($events));
-
+        if($this->config->getLrsTypeId() == null) {
+            $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("lrs_type_not_set"), true);
+        } else {
+            $this->config->setEvents($events);
+            $this->config->save();
+        }
 
 //        if($form->getInput('tracking_time_span_max') !== null && $form->getInput('tracking_time_span_max') !== '') {
 //            $this->settings->set('tracking_time_span_max', $form->getInput('tracking_time_span_max'));
@@ -352,10 +391,10 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         $this->ctrl->redirect($this, 'tab_events');
     }
 
-    protected function readEvents()
-    {
-        return json_decode($this->settings->get($this->plugin_object->getId() . '__events', 0));
-    }
+//    protected function readEvents()
+//    {
+//        return json_decode($this->settings->get($this->plugin_object->getId() . '__events', 0));
+//    }
 
 //    protected function writeEvents($events)
 //    {
@@ -375,7 +414,9 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
     protected function buildFormTrackingVerbs(): ilPropertyFormGUI
     {
-
+        if($this->config->getLrsTypeId() == null) {
+            $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("lrs_type_not_set"), true);
+        }
         $form = new ilPropertyFormGUI();
 
         if(!$this->isPostRequestAllowed) {
@@ -386,22 +427,15 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
         $form->addCommandButton('save_tracking_verbs', $this->lng->txt('save'));
 
-        $form->setTitle('Tracking Verbs H5P');
+        $form->setTitle($this->plugin_object->txt('h5pverbs'));
 
-        $verbList = ilXapiProgressPlugin::getAllVerbs();
+        $trackH5pVerbs = $this->config->getH5pVerbs();
 
-        $untrackedVerbs= ilXapiProgressPlugin::getUntrackedVerbs();
-
-        foreach ($verbList as $verb) {
-
-            $cb = new ilCheckboxInputGUI($verb, 'verb[' . $verb . ']'); #
-
+        foreach ($this->config->getPossibleH5pVerbs() as $verb) {
+            $cb = new ilCheckboxInputGUI($verb, $verb);
             $cb->setValue(1);
-
-            $cb->setChecked(!in_array($verb, $untrackedVerbs));
-
+            $cb->setChecked(in_array($verb, $trackH5pVerbs));
             $form->addItem($cb);
-
         }
 
         return $form;
@@ -410,32 +444,26 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
 
     protected function saveTrackingVerbs()
     {
-
         $form = $this->buildFormTrackingVerbs();
-
         if( !$form->checkInput() )
         {
-
             $this->tabTrackingVerbs($form);
+        } else {
 
+            $trackVerbs = [];
+            foreach ($this->config->getPossibleH5pVerbs() as $verb) {
+                if ($form->getInput($verb)) {
+                    $trackVerbs[] = $verb;
+                }
+            }
+            if ($this->config->getLrsTypeId() == null) {
+                $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("lrs_type_not_set"), true);
+            } else {
+                $this->config->setH5pVerbs($trackVerbs);
+                $this->config->save();
+            }
         }
-
-        $this->saveUntrackedVerbs(array_keys($form->getInput('verb') ?? []));
-
         $this->ctrl->redirect($this, 'tab_tracking_verbs');
-    }
-
-    protected function saveUntrackedVerbs($receivedVerbs) : void
-    {
-
-        $verbList = ilXapiProgressPlugin::getAllVerbs();
-
-        $untrackedVerbs = array_values(array_diff($verbList, $receivedVerbs));
-
-        $untrackedVerbs = json_encode($untrackedVerbs);
-
-        $this->settings->set($this->plugin_object->getId() . '__untracked_verbs', $untrackedVerbs);
-
     }
 
 

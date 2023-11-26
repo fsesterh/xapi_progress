@@ -105,9 +105,9 @@ class XapiProgressRouterGUI
 
         $receivedVerb = $postBody['verb']['display'] ?? [uniqid()];
 
-        $untrackedVerbs = ilXapiProgressPlugin::getUntrackedVerbs();
-
-        if(!in_array(array_pop($receivedVerb), $untrackedVerbs)) {
+        $config = new ilXapiProgressConfig();
+        $trackVerbs = $config->getH5pVerbs();
+        if(in_array(array_pop($receivedVerb), $trackVerbs)) {
 
             $urlH5PModule = parse_url($postBody['UrlH5PModule'], PHP_URL_QUERY);
 

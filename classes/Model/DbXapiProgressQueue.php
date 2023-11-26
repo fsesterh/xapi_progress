@@ -66,10 +66,9 @@ trait DbXapiProgressQueue
      */
     public function addInitialDbEntrty(array $param, bool $setQueueId = true) : ?int
     {
-        if(!in_array($param['event'], json_decode($this->settings->get(\ilXapiProgressPlugin::PLUGIN_ID . '__events', 0), 1))) { # $this->allowedEvents
-
+        $config = new \ilXapiProgressConfig();
+        if(!in_array($param['event'], $config->getEvents())) { # $this->allowedEvents
             return null;
-
         }
 
         $param['queue_id'] = $this->dic->database()->nextId('xapip_queue');
