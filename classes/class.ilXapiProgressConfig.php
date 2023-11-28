@@ -45,17 +45,19 @@ class ilXapiProgressConfig
 
     protected function read():void
     {
-        $res = $this->db->query("SELECT * FROM xapip_settings ORDER BY id DESC LIMIT 1");
-        while($result = $this->db->fetchAssoc($res)) {
-            $this->setLrsTypeId((int) $result['lrs_type_id']);
-            $this->setOnlyCourse((bool) $result['only_course']);
-            $this->setCoursesFromString((string) $result['courses']);
-            $this->setNeedConsent((bool) $result['need_consent']);
-            $this->setDataDelete((int) $result['data_delete']);
-            $this->setRestrictedUserAccess((int) $result['restricted_user_access']);
-            $this->setEventsFromString((string) $result['events']);
-            $this->setH5pVerbsFromString((string) $result['h5p_verbs']);
-            $this->setLastUpdateBy((int) $result['usr_id'], (string) $result['updated']);
+        if ($this->db->tableExists('xapip_settings')) {
+            $res = $this->db->query("SELECT * FROM xapip_settings ORDER BY id DESC LIMIT 1");
+            while ($result = $this->db->fetchAssoc($res)) {
+                $this->setLrsTypeId((int) $result['lrs_type_id']);
+                $this->setOnlyCourse((bool) $result['only_course']);
+                $this->setCoursesFromString((string) $result['courses']);
+                $this->setNeedConsent((bool) $result['need_consent']);
+                $this->setDataDelete((int) $result['data_delete']);
+                $this->setRestrictedUserAccess((int) $result['restricted_user_access']);
+                $this->setEventsFromString((string) $result['events']);
+                $this->setH5pVerbsFromString((string) $result['h5p_verbs']);
+                $this->setLastUpdateBy((int) $result['usr_id'], (string) $result['updated']);
+            }
         }
     }
 
