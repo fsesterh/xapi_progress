@@ -45,7 +45,7 @@ class ilXapiProgressConfig
 
     protected function read():void
     {
-        if ($this->db->tableExists('xapip_settings')) {
+//        if ($this->db->tableExists('xapip_settings')) {
             $res = $this->db->query("SELECT * FROM xapip_settings ORDER BY id DESC LIMIT 1");
             while ($result = $this->db->fetchAssoc($res)) {
                 $this->setLrsTypeId((int) $result['lrs_type_id']);
@@ -58,7 +58,7 @@ class ilXapiProgressConfig
                 $this->setH5pVerbsFromString((string) $result['h5p_verbs']);
                 $this->setLastUpdateBy((int) $result['usr_id'], (string) $result['updated']);
             }
-        }
+//        }
     }
 
     public function save(): void {
@@ -239,5 +239,31 @@ class ilXapiProgressConfig
         return $tasks['eventTask'] ?? [];
     }
 
+    public function getConsentForUser(int $usrId, int $refId): bool
+    {
+        $res = $this->db->queryF("SELECT * FROM xapip_consent_log WHERE usr_id=%s AND ref_id=%s ORDER BY log_date DESC LIMIT 1",
+            ["integer", "integer"],
+            [$usrId, $refId]
+        );
+        while ($result = $this->db->fetchAssoc($res)) {
+            if ($result['status'] == 1) return true;
+        }
+        return false;
+    }
+
+    public function setConsentForUser(int $usrId, int $refId, bool $allow = false): void
+    {
+        $this->db->replace(
+            'xapip_consent_log',
+            array(
+                'usr_id' => array('integer', $usrId),
+                'ref_id' => array('integer', $refId),
+                'log_date' => array('timestamp', date('Y-m-d H:i:s'))
+            ),
+            array(
+                'status' => array('integer', $allow)
+            )
+        );
+    }
 
 }

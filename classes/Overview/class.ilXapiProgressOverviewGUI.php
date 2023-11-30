@@ -16,7 +16,7 @@ class ilXapiProgressOverviewGUI extends ilXapiProgressGUI {
 
 	function __construct() {
 		global $ilTabs;
-		parent::__construct();
+        parent::__construct();
 		$this->log = ilLoggerFactory::getRootLogger();
 		$this->model = new ilXapiProgressOverviewModel();
 	}
@@ -52,6 +52,7 @@ class ilXapiProgressOverviewGUI extends ilXapiProgressGUI {
 	 * Display report table
 	 */
 	public function report(): void {
+
         $lrs_data = '';
 //		parent::report(); //Hack
 		if (isset($_GET['ref_id'])) {
@@ -67,21 +68,38 @@ class ilXapiProgressOverviewGUI extends ilXapiProgressGUI {
 		$this->table->setData($data);
 		
 		$crsId = (int) $_GET['ref_id'];
-		$report = (isset($_POST["lpd_report"])) ? $_POST["lpd_report"] : '';
-		$statusChangedFrom = (isset($_POST["status_changed_from"])) ? $_POST["status_changed_from"] : '';
-		$statusChangedTo = (isset($_POST["status_changed_to"])) ? $_POST["status_changed_to"] : '';
+        $crsId = $this->dic->http()->wrapper()->query()->retrieve('ref_id',$this->dic->refinery()->kindlyTo()->int());
+        $report = '';
+        if ($this->dic->http()->wrapper()->post()->has("lpd_report")) {
+            $report = $this->dic->http()->wrapper()->post()->retrieve('lpd_report', $this->dic->refinery()->kindlyTo()->string());
+        }
+//        die(".".$report);
+//		$report = (isset($_POST["lpd_report"])) ? $_POST["lpd_report"] : '';
+        $statusChangedFrom = '';
+        if ($this->dic->http()->wrapper()->post()->has("status_changed_from")) {
+            $statusChangedFrom = $this->dic->http()->wrapper()->post()->retrieve('status_changed_from', $this->dic->refinery()->kindlyTo()->string());
+        }
+        $statusChangedTo = '';
+        if ($this->dic->http()->wrapper()->post()->has("status_changed_to")) {
+            $statusChangedTo = $this->dic->http()->wrapper()->post()->retrieve('status_changed_to', $this->dic->refinery()->kindlyTo()->string());
+        }
+
+//        $statusChangedFrom = (isset($_POST["status_changed_from"])) ? $_POST["status_changed_from"] : '';
+//		$statusChangedTo = (isset($_POST["status_changed_to"])) ? $_POST["status_changed_to"] : '';
 		
 		if ($this->ctrl->getCmd() != self::CMD_APPLY_FILTER_REPORT
 			&& $this->ctrl->getCmd() != self::CMD_RESET_FILTER_REPORT) {
-			$onlyUnique = isset($_GET['pre_xpt']);
-			$this->storeIdsInSession($data, $onlyUnique); //Todo
+//			$onlyUnique = isset($_GET['pre_xpt']);
+//			$this->storeIdsInSession($data, $onlyUnique); //Todo
+            $this->storeIdsInSession($data);
 		}
 		if ($this->ctrl->getCmd() == self::CMD_APPLY_FILTER_REPORT) {
 			$reportFolder = $this->pl->getDirectory() . "/templates/reports/". $report;
 			$echart = '<script src="./Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/src/echarts.min.js"></script>';
         	$lrs_collection = '<script src="./Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/src/xapicollection.js"></script>';
 			if (file_exists($reportFolder)) {
-				$this->table->setRowTemplate($reportFolder.'/tpl.template_row.html');
+//                die($reportFolder.'/tpl.template_row.html');
+				$this->table->setRowTemplate('./'.$reportFolder.'/tpl.template_row.html');
         		$lrs_data = '<script>const statusChangedFrom="' . $statusChangedFrom .'";const statusChangedTo="' . $statusChangedTo .'";const statements=' . ilXapiProgressModel::getData($crsId) . ';</script>';
 			} else {
 				$this->table->setRowTemplate('tpl.template_row_overview.html', $this->pl->getDirectory());

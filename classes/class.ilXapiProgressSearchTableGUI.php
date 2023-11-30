@@ -54,9 +54,9 @@ abstract class ilXapiProgressSearchTableGUI extends ilTable2GUI {
 
 	protected function addFilterItemWithValue(ilFormPropertyGUI $item, bool $optional = false): void
     {
-		/**
-		 * @var ilFormPropertyGUI $item
-		 */
+//		/**
+//		 * @var ilFormPropertyGUI $item
+//		 */
 		$this->addFilterItem($item, $optional);
 		$item->readFromSession();
 		switch (get_class($item)) {

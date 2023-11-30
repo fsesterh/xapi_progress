@@ -29,3 +29,27 @@ configuration#:#Basiskonfiguration
 h5pverbs#:#H5P-Verben
 lrs_type#:#LRS-Type
 courses_failure#:#Folgende Zeichen bei der Angabe von Kursen sind ungültig:
+consent_enabled#:#aktiviert
+consent_disabled#:#deaktiviert
+consent_allow_info#:#Bei Zustimmung zur Speicherung werden Lernverlaufsdaten gespeichert im Learning Record Store mit der Bezeichnung:
+consent_allow_header#:#Lernverlauf speichern
+reports#:#Lernverlauf
+refresh_data#:#Daten aus dem Learning Record Store holen
+successfully_refreshed#:#Daten erfolgreich geholt
+choose#:#bitte wählen
+overview#:#Überblick
+lpd_report#:#Report
+status_changed_from#:#von
+status_changed_to#:#bis
+last_update#:#letzte Aktualisierung von
+only_course#:#Nur in Kursen Daten erheben
+only_course_info#:#Durch Aktivieren dieser Option werden nur für Objekte, die sich in Kursen befinden bzw. in Kurse verknüpft sind, Daten erhoben.
+select_courses#:#nur in diesen Kursen Daten erheben:
+select_courses_info#:#Geben Sie hier die ref_ids der gewünschten Kurse ein. Bei mehreren Kursen setzen Sie ein Komma (',') zwischen die ref_ids.
+need_consent#:#Zustimmung erforderlich
+need_consent_info#:#Ohne Zustimmung der Nutzenden werden keine Daten erhoben. Die Zustimmung kann für künftig zu erhebende Daten von den Nutzenden jederzeit widerrufen werden. Eine Zustimmungshistorie wird erstellt.
+data_delete#:#Daten löschen
+data_delete_info#:#Es können hiermit aktuell lediglich die aus einem Learning Record Store nach ILIAS geholten xAPI-Statements gelöscht werden.
+delete_never#:#niemals
+delete_obj_deleted#:#wenn Kurs gelöscht wird
+delete_obj_trash#:#wenn Kurs in den Papierkorb verschoben wird

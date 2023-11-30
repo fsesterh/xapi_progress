@@ -43,7 +43,7 @@ abstract class ilXapiProgressReportTableGUI extends ilTable2GUI {
 		parent::__construct($a_parent_obj, $a_parent_cmd);
 		$this->setIgnoredCols(array( 'id', 'unique_id', 'obj_id', 'ref_id' ));
 		$this->setDateCols(array( 'status_changed' ));
-        if ($this->ctrl->getCmdClass() == 'illearningprocessdashboardoverviewgui') {
+        if ($this->ctrl->getCmdClass() == 'ilXapiProgressOverviewGUI') {
 			$report = $_POST["lpd_report"];
 			switch ($report) {
 				case "overview":
@@ -69,7 +69,8 @@ abstract class ilXapiProgressReportTableGUI extends ilTable2GUI {
 		$this->setEnableTitle(true);
 		//$this->setTopCommands(true);
 		$this->setShowRowsSelector(false);
-		$this->initToolbar();
+
+        $this->initToolbar();
 //		$this->parent_object = $a_parent_obj;
 		//$this->setExportFormats(array());
 		$this->setDisableFilterHiding(true);

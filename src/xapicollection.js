@@ -74,7 +74,7 @@
 function loadScript(src, callback) {
   let script = document.createElement("script");
   script.src =
-    "Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/LearningProcessDashboard/src/" +
+    "Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/src/" +
     src;
   script.onload = () => callback(script);
   document.head.append(script);

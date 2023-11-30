@@ -206,26 +206,30 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
         }
         $form->addItem($item);
 
-        $item = new ilCheckboxInputGUI('only_course','only_course');
-        $item->setInfo('only_course_info');
+        $item = new ilCheckboxInputGUI($this->plugin_object->txt('only_course'),'only_course');
+        $item->setInfo($this->plugin_object->txt('only_course_info'));
+        $item->setValue("1");
+        $item->setChecked($this->config->isOnlyCourse());
 
-        $courses = new ilTextAreaInputGUI('select_courses', 'courses');
-        $courses->setInfo('select_courses_info');
+        $courses = new ilTextAreaInputGUI($this->plugin_object->txt('select_courses'), 'courses');
+        $courses->setInfo($this->plugin_object->txt('select_courses_info'));
         $item->addSubItem($courses);
 
-        $consent = new ilCheckboxInputGUI('need_consent', 'need_consent');
-        $consent->setInfo('need_consent_info');
+        $consent = new ilCheckboxInputGUI($this->plugin_object->txt('need_consent'), 'need_consent');
+        $consent->setInfo($this->plugin_object->txt('need_consent_info'));
+        $consent->setValue("1");
+        $consent->setChecked($this->config->isNeedConsent());
         $item->addSubItem($consent);
 
-        $delete = new ilRadioGroupInputGUI('data_delete', 'data_delete');
-        $delete->setInfo('data_delete_info');
-        $option = new ilRadioOption('delete_never', $this->config::DELETE_NEVER);
+        $delete = new ilRadioGroupInputGUI($this->plugin_object->txt('data_delete'), 'data_delete');
+        $delete->setInfo($this->plugin_object->txt('data_delete_info'));
+        $option = new ilRadioOption($this->plugin_object->txt('delete_never'), $this->config::DELETE_NEVER);
         $delete->addOption($option);
-        $option = new ilRadioOption('delete_obj_deleted', $this->config::DELETE_OBJ_DELETED);
+        $option = new ilRadioOption($this->plugin_object->txt('delete_obj_deleted'), $this->config::DELETE_OBJ_DELETED);
         $delete->addOption($option);
-        $option = new ilRadioOption('delete_obj_trash', $this->config::DELETE_OBJ_TRASH);
+        $option = new ilRadioOption($this->plugin_object->txt('delete_obj_trash'), $this->config::DELETE_OBJ_TRASH);
+        $option->setValue($this->config->getDataDelete());
         $delete->addOption($option);
-        $item->setValue($this->config->getDataDelete());
         $item->addSubItem($delete);
         $form->addItem($item);
 
@@ -262,11 +266,10 @@ class ilXapiProgressConfigGUI extends ilPluginConfigGUI
             if (count($cfailure) > 0) {
                 $this->tpl->setOnScreenMessage('failure', $this->plugin_object->txt("courses_failure"). ' ' .implode(',',$cfailure), true);
             } else {
-//                die(var_dump($courses));
                 $this->config->setLrsTypeId((int) $form->getInput('lrs_type_id'));
                 $this->config->setOnlyCourse((bool) $form->getInput('only_course'));
                 $this->config->setCourses($courses);
-                $this->config->setNeedConsent((bool) $form->getInput('need_constent'));
+                $this->config->setNeedConsent((bool) $form->getInput('need_consent'));
                 $this->config->setDataDelete((int) $form->getInput('data_delete'));
 
                 $this->config->save();

@@ -51,7 +51,8 @@ abstract class ilXapiProgressGUI {
 		//$this->pl->updateLanguages();
 		$this->ctrl = $DIC->ctrl();
 		$this->tabs = $DIC->tabs();
-		$this->ilPluginAdmin = $DIC["ilPluginAdmin"];
+
+        $this->ilPluginAdmin = $DIC["ilPluginAdmin"];
 		$this->access = $DIC->access();
 		$this->crsObj = new ilObjCourse($_GET['ref_id']);
 
@@ -96,7 +97,6 @@ abstract class ilXapiProgressGUI {
 				$this->ctrl->forwardCommand($gui);
 				break;
 		}
-
 		$this->prepareOutput();
         $this->tpl->printToStdout();
     }
@@ -114,8 +114,23 @@ abstract class ilXapiProgressGUI {
 		{
 			$this->dic->tabs()->target = $_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget'];
 			$this->dic->tabs()->activateTab(ilXapiProgressUIHookGUI::TAB_REPORTS);
-		}
+
+        }
 	}
+    public function initSubtabs(): void
+    {
+//        $this->dic->tabs()->addSubTab('consent',$this->pl->txt('consent'),$this->dic->ctrl()->getLinkTarget($this, 'consent'));
+//
+//        $validator = new ilCertificateActiveValidator();
+//
+//        if ($validator->validate()) {
+//            $this->dic->tabs()->addSubTab(
+//                self::SUBTAB_ID_CERTIFICATE,
+//                $this->language->txt(self::SUBTAB_ID_CERTIFICATE),
+//                $this->dic->ctrl()->getLinkTargetByClass(ilCertificateGUI::class, 'certificateEditor')
+//            );
+//        }
+    }
 
 	/**
 	 * Display the search table
@@ -281,7 +296,7 @@ abstract class ilXapiProgressGUI {
 			ilUIPluginRouterGUI::class,
 			ilXapiProgressOverviewGUI::class,
 		), ilXapiProgressGUI::CMD_REPORT);
-        $this->tpl->setOnScreenMessage("success","successfully refreshed data",true);
+        $this->tpl->setOnScreenMessage("success",$this->pl->txt("successfully_refreshed"),true);
 		$this->ctrl->redirectToUrl($uri);
     }
 }

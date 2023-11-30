@@ -362,7 +362,7 @@ class H5P extends AbstractStatement
 
             } else {
 
-                $this->dic->logger()->root()->log('############ XapiProgress error received invalid H5P request key: ' . $key);
+                $this->dic->logger()->root()->error('############ XapiProgress error received invalid H5P request key: ' . $key);
 
             }
 

@@ -118,8 +118,9 @@ abstract class ilXapiProgressModel {
         $exceptStatementIds = [];
         $checkAr = $this->getLastStatements($crsRefId);
 		$until = $checkAr["until"];
+
 //        die($until);
-		$this->log->debug("lastStored: " . $until);
+		$this->log->debug("data from LRS until: " . $until);
 		// get all data
 
 //$lastStored='2023-11-23T22:01:05.496Z';
@@ -131,10 +132,12 @@ abstract class ilXapiProgressModel {
 			$url = "{$statementUrl}?activity={$activityId}&related_activities=true&ascending=true&limit={$limit}&since=".urlencode($until);
             $exceptStatementIds = $checkAr["exceptStatementIds"];//explode(" ",$checkAr["exceptStatementIds"]);
 		}
+//        $this->log->dump($exceptStatementIds);
 		$this->log->debug($url);
 
 		$req = new ilXapiProgressRequest($basicAuth);
 		$body = $req->queryReport($url);
+//        $this->log->dump($body);
 		$this->getFullData($body, $statementUrl, $crsRefId, $lrs->getTypeId(), $req, $exceptStatementIds);
 		// write to file
 		//file_put_contents("{$this->pl->getDirectory()}/data/{$crsRefId}.js","const statements={$this->getData($crsRefId)};");
@@ -153,7 +156,7 @@ abstract class ilXapiProgressModel {
 			$this->log->error($body);
 			return;
 		}
-		
+
 //		$lastStored = $obj->statements[0]->stored;
 //		$lastStatementDateTime = ilCmiXapiDateTime::fromXapiTimestamp($lastStored)->get(IL_CAL_DATETIME);
 //		$ret = preg_match('/(\.\d+)Z$/', $lastStored, $matches);
@@ -164,7 +167,7 @@ abstract class ilXapiProgressModel {
         $lastStatementDateTime = $obj->statements[count($obj->statements)-1]->timestamp;
 
         if (count($exceptStatementIds) > 0) {
-            for ($i=0; count($obj->statements); $i++) {
+            for ($i=0; $i<count($obj->statements); $i++) {
                 if(in_array($obj->statements[$i]->id, $exceptStatementIds)){
                     unset($obj->statements[$i]);
                 }
@@ -215,7 +218,7 @@ abstract class ilXapiProgressModel {
         $until = "";
         $exceptStatementIds = [];
         $ilDB = $DIC->database();
-		$query = "SELECT until,data FROM xapip_data WHERE crs_id=" . $crsId . " ORDER by id DESC LIMIT 1";
+		$query = "SELECT until,data FROM xapip_data WHERE crs_id=" . $ilDB->quote($crsId, "integer") . " ORDER by id DESC LIMIT 1";
         $result = $ilDB->query($query);
         $row = $ilDB->fetchAssoc($result);
 		if ($row != null) {
@@ -230,7 +233,6 @@ abstract class ilXapiProgressModel {
                 }
             }
 		}
-
         $checkAr['until'] = $until;
         $checkAr['exceptStatementIds'] = $exceptStatementIds;
         return $checkAr;

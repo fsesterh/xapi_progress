@@ -39,7 +39,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
     private array $storedParams = [];
 
-    public array $allowedEvents;
+//    public array $allowedEvents;
 
     public bool $isHandlePsr7XapiRequest = false;
 
@@ -47,7 +47,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
     protected static ilXapiProgressPlugin $instance;
 
-    private ilXapiProgressConfig $config;
+//    private ilXapiProgressConfig $config;
 
     use ILIAS\Plugin\XapiProgress\Model\DbXapiProgressQueue;
 
@@ -65,8 +65,8 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 
         $this->settings = $this->dic->settings();
 
-        $this->config = new ilXapiProgressConfig();
-        $this->allowedEvents = $this->config->getEvents();
+//        $this->config = new ilXapiProgressConfig();
+//        $this->allowedEvents = $this->config->getEvents();
 
         $component_repository = $DIC['component.repository'];
         parent::__construct($this->dic->database(),$component_repository,self::PLUGIN_ID);
@@ -214,10 +214,12 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
         global $DIC; /** @var Container $DIC */
 
         $this->dic = $this->dic ?? $DIC;
+        $config = new ilXapiProgressConfig();
+        $allowedEvents = $config->getEvents();
 
         #$this->dic->logger()->root()->info('#################### XapiProgress handleEvent');
 
-        if(in_array($event, $this->allowedEvents)) {
+        if(in_array($event, $allowedEvents)) {
 
             $parameters['event'] = $event;
 
@@ -245,7 +247,7 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
                 case empty($parameters['ref_id']):
                 case empty($parameters['obj_id']):
                 case empty($parameters['usr_id']):
-                case !$this->privacyAllowed($parameters):
+                case !$this->privacyAllowed($parameters['ref_id'],$parameters['usr_id'],$config):
 
 //                case $this->storedParams[$event] === $parameters:
 
@@ -330,15 +332,15 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 //    }
 
 
-    public function privacyAllowed(array $param) : bool
+    public function privacyAllowed(int $refId, int $usrId, \ilXapiProgressConfig $config) : bool
     {
-        $xlpp = null;
-        //todo xlpp
-        $component_repository = $this->dic['component.repository'];
-        if(!$component_repository->hasPluginId('xlpp')) {
-            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is not installed');
-            return true;
-        }
+//        $xlpp = null;
+//        //todo xlpp
+//        $component_repository = $this->dic['component.repository'];
+//        if(!$component_repository->hasPluginId('xlpp')) {
+//            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is not installed');
+//            return true;
+//        }
 
         //        if(!(ilPluginAdmin::getAllPlugins()['xlpp'] ?? false)) {
 //
@@ -365,50 +367,96 @@ class ilXapiProgressPlugin extends ilUserInterfaceHookPlugin {
 //        }
 
         #if((int)$xlpp->getVersion() === (int)$xlpp->getLastUpdateVersion()) {
-//todo check with xlpp
-        $xlppActive = false;
-        foreach ($component_repository->getPlugins() as $pl) {
-            if ($pl->getId() == 'xlpp' && $pl->isActive()) {
-                $xlpp = $pl;
-                $xlppActive = true;
-            }
-        }
-//            $xlpp = new ilPlugin($this->db,$component_repository,'xlpp');
-        if($xlppActive) {
+        $onlyCourse = false;
 
-            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is active');
+        if (!$config->isOnlyCourse()) return true;
 
-            $tree = array_reverse($this->dic->repositoryTree()->getPathFull($param['ref_id']));
-
+        $allowedCourse = true;
+        $courses = $config->getCourses();
+//        $this->dic->logger()->root()->debug('CheckCourse');
+        $courseToCheck = 0;
+        if (count($courses) > 0) {
+            $allowedCourse = false;
+            $tree = array_reverse($this->dic->repositoryTree()->getPathFull($refId));
             foreach($tree as $node) {
-
                 if ($node['type'] === 'crs') {
-
-                    if( $xlpp->getConfig()->getCheck('lp2lrscy_' . $node['ref_id'] . '_' . $param['usr_id'] ) ) {
-
-                        return true;
-
-                    } else {
-
-                        $this->dic->logger()->root()->debug('LpPrivacy-Status: NOT allowed');
-
-                        return false;
-
+                    if (in_array($node['ref_id'], $courses)) {
+                        $allowedCourse = true;
+                        $courseToCheck = $node['ref_id'];
                     }
-
                 }
-
             }
+        }
+        if (!$allowedCourse) return false;
 
-        } else {
+        if (!$config->isNeedConsent()) return true;
 
-            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is installed but not active');
-
-            return true;
-
+        if ($courseToCheck > 0) {
+            return $config->getConsentForUser($usrId,$courseToCheck);
         }
 
-        return false;
+        $usrConsent = false;
+        $tree = array_reverse($this->dic->repositoryTree()->getPathFull($refId));
+        foreach($tree as $node) {
+            if ($node['type'] === 'crs') {
+                $usrConsent = $config->getConsentForUser($usrId,$node['ref_id']);
+            }
+        }
+        return $usrConsent;
+//
+//
+//
+//
+//
+//
+//
+//        if ($config->getCourses())
+//
+//
+////todo check with xlpp
+//        $xlppActive = false;
+//        foreach ($component_repository->getPlugins() as $pl) {
+//            if ($pl->getId() == 'xlpp' && $pl->isActive()) {
+//                $xlpp = $pl;
+//                $xlppActive = true;
+//            }
+//        }
+////            $xlpp = new ilPlugin($this->db,$component_repository,'xlpp');
+//        if($xlppActive) {
+//
+//            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is active');
+//
+//            $tree = array_reverse($this->dic->repositoryTree()->getPathFull($param['ref_id']));
+//
+//            foreach($tree as $node) {
+//
+//                if ($node['type'] === 'crs') {
+//
+//                    if( $xlpp->getConfig()->getCheck('lp2lrscy_' . $node['ref_id'] . '_' . $param['usr_id'] ) ) {
+//
+//                        return true;
+//
+//                    } else {
+//
+//                        $this->dic->logger()->root()->debug('LpPrivacy-Status: NOT allowed');
+//
+//                        return false;
+//
+//                    }
+//
+//                }
+//
+//            }
+//
+//        } else {
+//
+//            $this->dic->logger()->root()->debug('LpPrivacy-Plugin is installed but not active');
+//
+//            return true;
+//
+//        }
+//
+//        return false;
 
     }
 
