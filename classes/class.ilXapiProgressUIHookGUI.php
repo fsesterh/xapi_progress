@@ -10,34 +10,36 @@ require_once __DIR__ . "/../vendor/autoload.php";
  * @version $Id$
  * @ingroup ServicesUIComponent
  */
-class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
+class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI
+{
+    public const TAB_REPORTS = 'reports';
 
-	const TAB_REPORTS = 'reports';
+    protected ilCtrl $ctrl;
 
-	protected ilCtrl $ctrl;
+    protected ilXapiProgressPlugin $pl;
 
-	protected ilXapiProgressPlugin $pl;
-
-	protected ilAccessHandler $access;
+    protected ilAccessHandler $access;
 
     protected \ILIAS\DI\Container $dic;
 
 
-	function __construct() {
-		global $DIC;
+    public function __construct()
+    {
+        global $DIC;
         $this->dic = $DIC;
-		$this->ctrl = $DIC->ctrl();
-		$this->pl = ilXapiProgressPlugin::getInstance();
-		$this->access = $DIC->access();
+        $this->ctrl = $DIC->ctrl();
+        $this->pl = ilXapiProgressPlugin::getInstance();
+        $this->access = $DIC->access();
     }
 
 
-	/**
-	 * Add a new tab 'reports' for courses which shows the report table for all the members of a
-	 * course
-	 */
-	public function modifyGUI(string $a_comp, string $a_part, array $a_par = array()): void {
-		global $ilTabs;
+    /**
+     * Add a new tab 'reports' for courses which shows the report table for all the members of a
+     * course
+     */
+    public function modifyGUI(string $a_comp, string $a_part, array $a_par = array()): void
+    {
+        global $ilTabs;
 
         if(isset($GLOBALS['tpl']) && $this->dic->offsetExists('tpl')) {
             $this->dic->ui()->mainTemplate()->addJavaScript('.' .
@@ -45,36 +47,36 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
                 '/XapiProgress/src/js/XapiProgress.H5P.js');
         }
 
-		if ($a_part == 'tabs') {
-			if ($this->ctrl->getContextObjType() == 'crs') {
-				$crsID = $this->ctrl->getContextObjId();
-				if ($crsID) {
-					$arr_refId = ilObject2::_getAllReferences($crsID);
-					//check Permission "edit learning progress"
-					$refId = array_values($arr_refId);
-					if ($this->access->checkAccess("edit_learning_progress", "", $refId[0], "", $crsID)) {
-						$this->ctrl->saveParameterByClass(ilXapiProgressOverviewGUI::class,'ref_id');
-						//$this->ctrl->setParameterByClass(ilXapiProgressOverviewGUI::class, 'rep_crs_ref_id', $refId[0]);
-						$uri = $this->ctrl->getLinkTargetByClass(array(
-							ilUIPluginRouterGUI::class,
-							ilXapiProgressOverviewGUI::class,
-						), ilXapiProgressGUI::CMD_REPORT);
-						// Write the correct course ID into the session - this is used by the report table
-						$_SESSION[ilXapiProgressGUI::SESSION_KEY_IDS] = array( $crsID );
-						/** @var ilTabsGUI $ilTabsGUI */
-						$ilTabsGUI = $a_par['tabs'];
-						$ilTabsGUI->addTab(self::TAB_REPORTS, $this->pl->txt('reports'), $uri);
-//                        $ilTabsGUI->addTab('consent', $this->pl->txt('consent'), $uri);
+        if ($a_part == 'tabs') {
+            if ($this->ctrl->getContextObjType() == 'crs') {
+                $crsID = $this->ctrl->getContextObjId();
+                if ($crsID) {
+                    $arr_refId = ilObject2::_getAllReferences($crsID);
+                    //check Permission "edit learning progress"
+                    $refId = array_values($arr_refId);
+                    if ($this->access->checkAccess("edit_learning_progress", "", $refId[0], "", $crsID)) {
+                        $this->ctrl->saveParameterByClass(ilXapiProgressOverviewGUI::class, 'ref_id');
+                        //$this->ctrl->setParameterByClass(ilXapiProgressOverviewGUI::class, 'rep_crs_ref_id', $refId[0]);
+                        $uri = $this->ctrl->getLinkTargetByClass(array(
+                            ilUIPluginRouterGUI::class,
+                            ilXapiProgressOverviewGUI::class,
+                        ), ilXapiProgressGUI::CMD_REPORT);
+                        // Write the correct course ID into the session - this is used by the report table
+                        $_SESSION[ilXapiProgressGUI::SESSION_KEY_IDS] = array( $crsID );
+                        /** @var ilTabsGUI $ilTabsGUI */
+                        $ilTabsGUI = $a_par['tabs'];
+                        $ilTabsGUI->addTab(self::TAB_REPORTS, $this->pl->txt('reports'), $uri);
+                        //                        $ilTabsGUI->addTab('consent', $this->pl->txt('consent'), $uri);
                         // save the tabs for reuse on the plugin pages
-						// (these do not have the test gui as parent)
-						// not nice, but effective
-						$_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget'] = $ilTabs->target;
-						//$_SESSION[ilXapiProgressOverviewGUI::class]['TabSubTarget'] = $ilTabs->sub_target;
-					}
-				}
-			}
-		}
-	}
+                        // (these do not have the test gui as parent)
+                        // not nice, but effective
+                        $_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget'] = $ilTabs->target;
+                        //$_SESSION[ilXapiProgressOverviewGUI::class]['TabSubTarget'] = $ilTabs->sub_target;
+                    }
+                }
+            }
+        }
+    }
 
     /**
      * HTML Output.
@@ -95,8 +97,10 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
                     $refId = $this->filterRefId();
                     $checked = $config->getConsentForUser($this->dic->user()->getId(), $refId);
                     if ($this->dic->http()->wrapper()->query()->has('XapiProgressConsent')) {
-                        $checked = (bool) $this->dic->http()->wrapper()->query()->retrieve('XapiProgressConsent',
-                            $this->dic->refinery()->kindlyTo()->int());
+                        $checked = (bool) $this->dic->http()->wrapper()->query()->retrieve(
+                            'XapiProgressConsent',
+                            $this->dic->refinery()->kindlyTo()->int()
+                        );
                         $config->setConsentForUser($this->dic->user()->getId(), $refId, $checked);
                         $this->dic->ctrl()->redirectByClass(ilObjCourseGUI::class, $this->dic->ctrl()->getCmd());
                     }
@@ -109,7 +113,7 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
             }
         }
 
-        return array (
+        return array(
             'mode' =>   '',
             'html' =>   ''
         );
@@ -124,16 +128,17 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
 
         $tpl = $this->plugin_object->getTemplate('default/tpl.consent_panel.html');
         $tpl->setVariable('TXT_BLOCK_HEADER', '');
-        $tpl->setVariable('INFO_ALLOW_LP2LRS', $this->plugin_object->txt('consent_allow_info') .' '.$lrsType->getTitle());
+        $tpl->setVariable('INFO_ALLOW_LP2LRS', $this->plugin_object->txt('consent_allow_info') . ' ' . $lrsType->getTitle());
         #$tpl->setVariable('TXT_CURRENT_STATE', $this->plugin_object->txt('txt_current_state'));
-        $tpl->setVariable('CURRENT_STATE',  $currState ? $this->plugin_object->txt('consent_enabled') : $this->plugin_object->txt('consent_disabled'));
-        $tpl->setVariable('TOGGLE_BUTTON',
+        $tpl->setVariable('CURRENT_STATE', $currState ? $this->plugin_object->txt('consent_enabled') : $this->plugin_object->txt('consent_disabled'));
+        $tpl->setVariable(
+            'TOGGLE_BUTTON',
             $this->dic->ui()->renderer()->render([$this->getToggleButtonUI($currState)])
         );
 
         #cmix_lrs_type
-//        $tpl->setVariable('HEADER_PRIVACY_LRS_TITLE', $this->dic->language()->txt('cmix_lrs_type'));
-//        $tpl->setVariable('PRIVACY_LRS_TITLE', $lrsType->getTitle());
+        //        $tpl->setVariable('HEADER_PRIVACY_LRS_TITLE', $this->dic->language()->txt('cmix_lrs_type'));
+        //        $tpl->setVariable('PRIVACY_LRS_TITLE', $lrsType->getTitle());
 
         $tpl->setVariable('HEADER_PRIVACY_IDENT_MODE', $this->dic->language()->txt('username'));
         $tpl->setVariable('PRIVACY_IDENT_MODE', $this->dic->language()->txt($identMode));
@@ -154,7 +159,7 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
     }
 
 
-    private function getToggleButtonUI(bool $currentState) : ILIAS\UI\Component\Component
+    private function getToggleButtonUI(bool $currentState): ILIAS\UI\Component\Component
     {
         $uri = $this->dic->http()->request()->getUri() . '&XapiProgressConsent=';
         $url = substr($uri, 0, strpos($uri, '&XapiProgressConsent='));
@@ -163,7 +168,7 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
         $b = $this->dic->ui()->factory()->button()->toggle('', $url . '1', $url . '0', $currentState);
         #$b->withUnavailableAction();
 
-        return $b->withAdditionalOnLoadCode(function($id) {
+        return $b->withAdditionalOnLoadCode(function ($id) {
             return '
                 $(\'#' . $id . '\').on(\'click\', function(e) {
                     $(\'#' . $id . '\').prop(\'disabled\', \'disabled\');
