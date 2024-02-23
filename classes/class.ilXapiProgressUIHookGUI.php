@@ -39,28 +39,10 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
 	public function modifyGUI(string $a_comp, string $a_part, array $a_par = array()): void {
 		global $ilTabs;
 
-
-
         if(isset($GLOBALS['tpl']) && $this->dic->offsetExists('tpl')) {
-
-
-//            $urlParts = parse_url(ILIAS_HTTP_PATH . '/' . XapiProgressRouterGUI::getUrl());
-//            parse_str($urlParts['query'], $queryParam);
-//            $cmdClassParts = explode('\\', $queryParam['cmdClass']);
-//            $queryParam['cmdClass'] = array_pop($cmdClassParts); # ('events2lrsroutergui');
-//            $urlRouterQuery = http_build_query($queryParam);
-//            $urlRouter = ILIAS_HTTP_PATH . '/ilias.php?' . $urlRouterQuery;
-
-//            $this->dic->ui()->mainTemplate()->addOnLoadCode("let XapiProgressUrlRouterGUI = '" . $urlRouter . "';",1);
-
-
-
-
-
             $this->dic->ui()->mainTemplate()->addJavaScript('.' .
                 str_replace(ILIAS_ABSOLUTE_PATH, '', dirname(__DIR__, 2)) .
                 '/XapiProgress/src/js/XapiProgress.H5P.js');
-
         }
 
 		if ($a_part == 'tabs') {
@@ -93,21 +75,6 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
 			}
 		}
 	}
-//
-//    /**
-//     * Returns the array used to replace the html content
-//     *
-//     * @param string $mode
-//     * @param string $html
-//     * @return string[]
-//     */
-//    protected function uiHookResponse(string $mode = self::KEEP, string $html = ""): array
-//    {
-//        return ['mode' => $mode, 'html' => $html];
-//    }
-//    const COMPONENT_CONTAINER = 'Services/Container';
-//    const COMPONENT_DASHBOARD = 'Services/Dashboard';
-//    const PART_RIGHT_COLUMN = 'right_column';
 
     /**
      * HTML Output.
@@ -121,25 +88,24 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI {
      */
     public function getHTML($a_comp, $a_part, array $a_par = array()): array
     {
+        if ($a_comp === 'Services/Container' && $a_part === 'right_column') {
+            if (strtolower($this->dic->ctrl()->getCmdClass()) === strtolower(ilObjCourseGUI::class)) {
+                $config = new ilXapiProgressConfig();
+                if($config->isOnlyCourse() && $config->isNeedConsent()) {
+                    $refId = $this->filterRefId();
+                    $checked = $config->getConsentForUser($this->dic->user()->getId(), $refId);
+                    if ($this->dic->http()->wrapper()->query()->has('XapiProgressConsent')) {
+                        $checked = (bool) $this->dic->http()->wrapper()->query()->retrieve('XapiProgressConsent',
+                            $this->dic->refinery()->kindlyTo()->int());
+                        $config->setConsentForUser($this->dic->user()->getId(), $refId, $checked);
+                        $this->dic->ctrl()->redirectByClass(ilObjCourseGUI::class, $this->dic->ctrl()->getCmd());
+                    }
 
-        $config = new ilXapiProgressConfig();
-        if($config->isOnlyCourse() && $config->isNeedConsent()) {
-            if (strtolower($this->dic->ctrl()->getCmdClass()) === strtolower(ilObjCourseGUI::class)
-                && $a_comp === 'Services/Container'
-                && $a_part === 'right_column'
-            ) {
-                $refId = $this->filterRefId();
-                $checked = $config->getConsentForUser($this->dic->user()->getId(), $refId);
-                if ($this->dic->http()->wrapper()->query()->has('XapiProgressConsent')) {
-                    $checked = (bool) $this->dic->http()->wrapper()->query()->retrieve('XapiProgressConsent',$this->dic->refinery()->kindlyTo()->int());
-                    $config->setConsentForUser($this->dic->user()->getId(), $refId, $checked);
-                    $this->dic->ctrl()->redirectByClass(ilObjCourseGUI::class,$this->dic->ctrl()->getCmd());
+                    return array(
+                        'mode' => self::APPEND,
+                        'html' => $this->getConsentForm($checked, $config->getLrsTypeId())
+                    );
                 }
-
-                return array(
-                    'mode' => self::APPEND,
-                    'html' => $this->getConsentForm($checked, $config->getLrsTypeId())
-                );
             }
         }
 
