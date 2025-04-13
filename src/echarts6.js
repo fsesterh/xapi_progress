@@ -12,12 +12,15 @@ function echarts6_(event, container, page, echartQuery) {
 // function: get statements
 function getStatementsSelection(verb, page, echartQuery) {
   // query relevant statements in ILIAS storage object and get selection
-  const st = statements;
+  const st = JSON.parse(JSON.stringify(statements));
+
+
   console.log(statements);
   let selection = new ADL.Collection(st);
   selection
     .where(
-      'actor.account != "undefined" and actor.account.name != "6@b4b4f485-9c96-4593-bb0b-9674d0840834.ilias" and (verb.id = "http://adlnet.gov/expapi/verbs/completed" or verb.id = "http://adlnet.gov/expapi/verbs/answered" or verb.id = "http://adlnet.gov/expapi/verbs/experienced" or verb.id = "http://adlnet.gov/expapi/verbs/failed")'
+//      'actor.account != "undefined" and actor.account.name != "6@b4b4f485-9c96-4593-bb0b-9674d0840834.ilias" and (verb.id = "http://adlnet.gov/expapi/verbs/completed" or verb.id = "http://adlnet.gov/expapi/verbs/answered" or verb.id = "http://adlnet.gov/expapi/verbs/experienced" or verb.id = "http://adlnet.gov/expapi/verbs/failed")'
+  'actor.account != "undefined" and (verb.id = "http://adlnet.gov/expapi/verbs/completed" or verb.id = "http://adlnet.gov/expapi/verbs/answered" or verb.id = "http://adlnet.gov/expapi/verbs/experienced" or verb.id = "http://adlnet.gov/expapi/verbs/failed")'
     )
     .orderBy("timestamp")
     .exec(function (data) {
@@ -66,7 +69,7 @@ function getStatementsSelection(verb, page, echartQuery) {
       }
       return selection;
     });
-  //console.log(selection.contents);
+  console.log(selection.contents);
   return selection.contents;
 }
 // function: prepare option object
@@ -78,9 +81,9 @@ function echartSetup(container, data_) {
     option,
     series = [],
     pieData = [],
-    selH5pStatus = new ADL.Collection(data_),
-    selH5pCount = new ADL.Collection(data_),
-    selGeneralStatusScaled = new ADL.Collection(data_);
+    selH5pStatus = new ADL.Collection(JSON.parse(JSON.stringify(data_))),
+    selH5pCount = new ADL.Collection(JSON.parse(JSON.stringify(data_))),
+    selGeneralStatusScaled = new ADL.Collection(JSON.parse(JSON.stringify(data_)));
 
   // arrange data on teststatus
   selGeneralStatusScaled
@@ -92,8 +95,8 @@ function echartSetup(container, data_) {
       "group as name, data[0].group as success, data[0].median as median, data[0].data[0].objname as objname"
     );
   selGeneralStatusScaled = selGeneralStatusScaled.contents;
-  //console.log("selGeneralStatusScaled");
-  //console.log(selGeneralStatusScaled);
+  console.log("selGeneralStatusScaled");
+  console.log(selGeneralStatusScaled);
 
   // arrange data on h5p status
   selH5pStatus
@@ -103,14 +106,14 @@ function echartSetup(container, data_) {
     .median("scaled", 1)
     .math("objname", "( $(data[0].objname) )", 1);
   selH5pStatus = selH5pStatus.contents;
-  //console.log("selH5pStatus");
-  //console.log(selH5pStatus);
+  console.log("selH5pStatus");
+  console.log(selH5pStatus);
 
   // arrnage data on h5p objects
   selH5pCount.groupBy("h5p").select("group, data[0].objname as objname");
   selH5pCount = selH5pCount.contents;
-  //console.log("selH5pCount");
-  //console.log(selH5pCount);
+  console.log("selH5pCount");
+  console.log(selH5pCount);
 
   // populate pie data
   let pieValues = [],
@@ -140,7 +143,7 @@ function echartSetup(container, data_) {
   for (let i = 0; i < selH5pCount.length; i++) {
     objectLabels = [...objectLabels, selH5pCount[i].objname];
   }
-  //console.log(objectLabels);
+  console.log(objectLabels);
 
   let h5pObjects = [];
   for (let i = 0; i < selH5pStatus.length; i++) {

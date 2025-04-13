@@ -8,9 +8,9 @@ Das XapiProgress-Plugin sendet Daten an einen LRS (Learning Record Store). Ausga
 Zu den Events, auf die das Plugin reagiert, zählen beispielsweise Statusaktualisierungen von ILIAS-Objekten mit Lernfortschritt, wie z.B. Kurse und darin enthaltene Lernmodule.
 
 Es wird empfohlen, die vom Plugin erfassten Daten pseudonymisiert an den LRS zu übersenden. Die erforderlichen Einstellungen finden Sie unter 'Administration' -> 'xAPI/cmi5' -> 'LRS-Typen'.
-Eine Rückreferenzierung von den im LRS gespeicherten Daten zum Anwender ist dann ausschließlich durch die ILIAS-Installation möglich. Hierzu dient das Plugin `LrsDashboard`.
+Eine Rückreferenzierung von den im LRS gespeicherten Daten zum Anwender ist dann ausschließlich durch die ILIAS-Installation möglich.
 
-Sofern das Plugin nicht in den ILIAS-Nutzungsbestimmungen berücksichtigt wird, wird empfohlen, ergänzend das Plugin `Lp2LrsPrivacy` ab Version 1.2 zu installieren. Hiermit können Kurs-Nutzende selbst entscheiden, ob Daten über das XapiProgress-Plugin an einen LRS gesendet werden. 
+Kurs-Nutzende können selbst entscheiden, ob Daten über das XapiProgress-Plugin an einen LRS gesendet werden. Das Plugin `Lp2LrsPrivacy` wird nicht mehr benötigt.
 
 ## Features
 
@@ -51,7 +51,10 @@ Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 ```
 mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
-git clone https://github.com/internetlehrer/XapiProgress.git XapiProgress
+git clone -b release_8 --single-branch https://github.com/VerDatAs/XapiProgress.git XapiProgress
+cd [ILIAS_DOC_ROOT]
+composer dump-autoload
+php setup/setup.php update
 ```
 
 Melden Sie sich anschließend mit Ihrem Webbrowser als Systemadministrator bei Ihrer ILIAS-Installation an. Navigieren Sie dann zur Plugin-Administration unter dem Pfad:
@@ -73,23 +76,23 @@ Auf der Kommandozeile (Git-Bash), können Sie nachfolgende Befehle ausführen:
 
 ### Services/Tracking
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Services/Tracking/service.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Services/Tracking/service.xml.patch`
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Services/Tracking/classes/class.ilChangeEvent.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Services/Tracking/classes/class.ilChangeEvent.php.patch`
 
 ### Modules/LearningModule
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/LearningModule/module.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/LearningModule/module.xml.patch`
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/LearningModule/classes/class.ilLMTracker.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/LearningModule/classes/class.ilLMTracker.php.patch`
 
 ### Modules/Test
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/module.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/module.xml.patch`
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestOutputGUI.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestOutputGUI.php.patch`
 
-`git apply Customizing/global/plugins/Services/Cron/CronHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php.patch`
 
 If git apply is ending with an error maybe this helps:
 `git apply --ignore-space-change Customizing/...`
