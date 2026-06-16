@@ -12,6 +12,7 @@
 require_once dirname(__DIR__) . "/vendor/autoload.php";
 
 use \ILIAS\DI\Container;
+use ILIAS\Cron\Schedule\CronJobScheduleType;
 
 class ilXapiProgressCron extends ilCronJob
 {
@@ -41,10 +42,11 @@ class ilXapiProgressCron extends ilCronJob
         return $this->dic->language()->txt("ui_uihk_xapip_cronjob_description");
     }
 
-    public function getDefaultScheduleType() : int
+    public function getDefaultScheduleType(): CronJobScheduleType
     {
-        return self::SCHEDULE_TYPE_IN_HOURS;
+        return CronJobScheduleType::SCHEDULE_TYPE_IN_HOURS;
     }
+
 
     public function getDefaultScheduleValue(): int
     {

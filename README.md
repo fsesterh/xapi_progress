@@ -52,6 +52,8 @@ Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 git clone -b release_8 --single-branch https://github.com/VerDatAs/XapiProgress.git XapiProgress
+cd XapiProgress
+composer install --no-dev
 cd [ILIAS_DOC_ROOT]
 composer dump-autoload
 php setup/setup.php update
