@@ -65,7 +65,7 @@ class ilXapiProgressUIHookGUI extends ilUIHookPluginGUI
                         $_SESSION[ilXapiProgressGUI::SESSION_KEY_IDS] = array( $crsID );
                         /** @var ilTabsGUI $ilTabsGUI */
                         $ilTabsGUI = $a_par['tabs'];
-                        $ilTabsGUI->addTab(self::TAB_REPORTS, $this->pl->txt('reports'), $uri);
+//                        $ilTabsGUI->addTab(self::TAB_REPORTS, $this->pl->txt('reports'), $uri);
                         //                        $ilTabsGUI->addTab('consent', $this->pl->txt('consent'), $uri);
                         // save the tabs for reuse on the plugin pages
                         // (these do not have the test gui as parent)

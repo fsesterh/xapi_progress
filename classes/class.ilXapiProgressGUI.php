@@ -110,12 +110,11 @@ abstract class ilXapiProgressGUI {
 		$this->tpl->setDescription($this->crsObj->getLongDescription());
 //		$this->tpl->setTitleIcon(ilObject::_getIcon('', 'big', 'crs'), $this->dic->language()->txt('obj_crs'));
 		// reuse the tabs that were saved
-		if (isset($_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget']))
-		{
-			$this->dic->tabs()->target = $_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget'];
-			$this->dic->tabs()->activateTab(ilXapiProgressUIHookGUI::TAB_REPORTS);
-
-        }
+//		if (isset($_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget']))
+//		{
+//			$this->dic->tabs()->target = $_SESSION[ilXapiProgressOverviewGUI::class]['TabTarget'];
+//			$this->dic->tabs()->activateTab(ilXapiProgressUIHookGUI::TAB_REPORTS);
+//        }
 	}
     public function initSubtabs(): void
     {
