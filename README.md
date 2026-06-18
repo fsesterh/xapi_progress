@@ -38,9 +38,9 @@ Folgende Informationen können in xAPI-Statements (Datensätze im JSON-Format) e
 
 # Systemanforderungen
 
-- PHP 7.4
+- PHP 8.2
 - MySQL 5.7
-- ILIAS 8.x
+- ILIAS 9.x
 - aktivierter ILIAS Soap-Server
 - LRS (empfohlen: LearningLocker)
 
@@ -52,8 +52,6 @@ Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 git clone -b release_8 --single-branch https://github.com/VerDatAs/XapiProgress.git XapiProgress
-cd XapiProgress
-composer install --no-dev
 cd [ILIAS_DOC_ROOT]
 composer dump-autoload
 php setup/setup.php update
