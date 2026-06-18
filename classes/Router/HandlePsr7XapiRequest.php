@@ -257,7 +257,7 @@ HEREDOC;
 
     public static function fixUITemplateInCronContext() : void
     {
-        global $DIC; /** @var Container */
+        global $DIC;
 
         // Fix missing tpl ui in cron context used in some core object constructor
         if ($DIC->offsetExists("tpl")) {

@@ -430,11 +430,11 @@ class XapiStatement implements JsonSerializable, XapiStatementInterface
 	
 	/**
 	 * @param ilObject $object
-	 * @return bool|ilObject|object|null
+	 * @return ilObject|null
 	 */
 	public function getContextParent(ilObject $object)
 	{
-        global $DIC; /** @var \ILIAS\DI\Container */
+        global $DIC;
 		
 		if( !$object->getRefId() )
 		{

@@ -53,17 +53,11 @@ class XapiRequest
 		$this->authSecret = $authSecret;
 	}
 	
-	/**
-	 * @return string
-	 */
 	protected function buildBasicAuth(): string
     {
 		return 'Basic ' . base64_encode($this->authKey . ':' . $this->authSecret);
 	}
 	
-	/**
-	 * @return HttpRequestUri
-	 */
 	protected function buildUri(): HttpRequestUri
     {
 
@@ -71,9 +65,6 @@ class XapiRequest
 
 	}
 	
-	/**
-	 * @return array
-	 */
 	protected function buildHeaders($contentLength): array
     {
 		return [
@@ -86,9 +77,6 @@ class XapiRequest
 	}
 
 
-	/**
-	 * @return array
-	 */
 	protected function buildRequestOptions(): array
     {
 		return [
