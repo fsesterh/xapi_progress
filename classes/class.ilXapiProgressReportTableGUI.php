@@ -305,7 +305,7 @@ abstract class ilXapiProgressReportTableGUI extends ilTable2GUI {
 	}
 
 
-	protected function addFilterItemWithValue(ilFormPropertyGUI $item, bool $optional = false): void
+	protected function addFilterItemWithValue(ilTableFilterItem $item, bool $optional = false): void
     {
 		$this->addFilterItem($item, $optional);
 		$value = $this->getFilterItemValue($item);
@@ -318,7 +318,7 @@ abstract class ilXapiProgressReportTableGUI extends ilTable2GUI {
 	 * @param ilFormPropertyGUI $item
 	 * @return bool|object|string
 	 */
-	protected function getFilterItemValue(ilFormPropertyGUI $item)
+	protected function getFilterItemValue(ilTableFilterItem $item) : object|bool|string
     {
         /**
 		 * @var ilFormPropertyGUI $item
