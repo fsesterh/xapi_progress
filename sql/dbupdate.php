@@ -1,5 +1,8 @@
 <#1>
 <?php
+/**
+ * @var $ilDB ilDBInterface
+ */
 if(!$ilDB->tableExists('xapip_queue'))
 {
     $fields = array (
