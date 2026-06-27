@@ -343,7 +343,7 @@ class H5P extends AbstractStatement
 
         foreach ($param as $key => $value) {
 
-            $invalidString = $key !== filter_var($key, FILTER_SANITIZE_STRING);
+            $invalidString = $key !== strip_tags($key);//filter_var($key, FILTER_SANITIZE_STRING);
 
             $invalidInteger = $key !== filter_var($key, FILTER_SANITIZE_NUMBER_INT);
 
@@ -402,7 +402,8 @@ class H5P extends AbstractStatement
                         return $lng['title'];
                     }, ilObject::_getObjectsByType("lng"))):
 
-                        $value = $value === filter_var($value, FILTER_SANITIZE_STRING) ? $value : null;
+//                        $value = $value === filter_var($value, FILTER_SANITIZE_STRING) ? $value : null;
+                        $value = $value === strip_tags($value) ? $value : null;
 
                         break;
 
@@ -481,7 +482,8 @@ class H5P extends AbstractStatement
 
                     case in_array($key, ['success']):
 
-                        if (filter_var($value, FILTER_SANITIZE_STRING) == "true") {
+//                        if (filter_var($value, FILTER_SANITIZE_STRING) == "true") {
+                        if (strip_tags($value) == "true") {
                             $value = true;
                         } else {
                             $value = false;
@@ -490,7 +492,7 @@ class H5P extends AbstractStatement
 
                     case in_array($key, ['completion', 'duration']):
 
-                        $value = filter_var($value, FILTER_SANITIZE_STRING);
+                        $value = strip_tags($value);//filter_var($value, FILTER_SANITIZE_STRING);
 
                         break;
 

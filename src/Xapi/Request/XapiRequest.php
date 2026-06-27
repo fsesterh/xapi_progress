@@ -37,7 +37,6 @@ class XapiRequest
 
     /**
 	 * XapiRequest constructor.
-	 * @param ilLogger $log
 	 * @param string $url
 	 * @param string $authKey
 	 * @param string $authSecret

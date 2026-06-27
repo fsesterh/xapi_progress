@@ -1,5 +1,5 @@
 diff --git a/Modules/LearningModule/module.xml b/Modules/LearningModule/module.xml
-index d456fd2a00..5e36d1b13c 100644
+index d456fd2a00..5e36d1b13c
 --- a/Modules/LearningModule/module.xml
 +++ b/Modules/LearningModule/module.xml
 @@ -24,6 +24,9 @@

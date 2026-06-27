@@ -1,8 +1,8 @@
 diff --git a/Services/Tracking/classes/class.ilChangeEvent.php b/Services/Tracking/classes/class.ilChangeEvent.php
-index 6c808193fb..1bb453eece 100644
+index a914728f07..bc26a452c7 100644
 --- a/Services/Tracking/classes/class.ilChangeEvent.php
 +++ b/Services/Tracking/classes/class.ilChangeEvent.php
-@@ -178,6 +178,30 @@ class ilChangeEvent
+@@ -193,6 +193,30 @@ class ilChangeEvent
              $aff = $ilDB->manipulate($query);
  
              self::_recordObjStats($obj_id, $time_diff, $read_count_diff);
@@ -33,7 +33,7 @@ index 6c808193fb..1bb453eece 100644
          } else {
              if ($a_ext_time !== false) {
                  $time = (int) $a_ext_time;
-@@ -206,6 +230,28 @@ class ilChangeEvent
+@@ -221,6 +245,28 @@ class ilChangeEvent
              self::$has_accessed[$obj_id][$usr_id] = true;
  
              self::_recordObjStats($obj_id, $time_diff, $read_count_diff);
@@ -62,7 +62,7 @@ index 6c808193fb..1bb453eece 100644
          }
  
          if ($isCatchupWriteEvents) {
-@@ -260,6 +306,28 @@ class ilChangeEvent
+@@ -275,6 +321,28 @@ class ilChangeEvent
                                  (int) $time_diff,
                                  (int) $read_count_diff
                              );
@@ -89,9 +89,9 @@ index 6c808193fb..1bb453eece 100644
 +                            /** @package EOF XapiProgress */
 +
                          } else {
- 
                              // #10407
-@@ -294,6 +362,26 @@ class ilChangeEvent
+                             $ilDB->replace(
+@@ -308,6 +376,26 @@ class ilChangeEvent
                                  (int) $time_diff,
                                  (int) $read_count_diff
                              );
@@ -118,3 +118,139 @@ index 6c808193fb..1bb453eece 100644
                          }
                      }
                  }
+@@ -543,6 +631,33 @@ class ilChangeEvent
+         int $usr_id,
+         ?string $timestamp = null
+     ): void {
++        global $DIC;
++
++        $ilDB = $DIC['ilDB'];
++
++        $query = "SELECT obj_id FROM catch_write_events " .
++            "WHERE obj_id = " . $ilDB->quote($obj_id, 'integer') . " " .
++            "AND usr_id  = " . $ilDB->quote($usr_id, 'integer');
++        $res = $ilDB->query($query);
++        if ($res->numRows()) {
++            $ts = ($timestamp == null)
++                ? ilUtil::now()
++                : $timestamp;
++        } else {
++            $ts = ilUtil::now();
++        }
++
++        // alex, use replace due to bug #10406
++        $ilDB->replace(
++            "catch_write_events",
++            array(
++                "obj_id" => array("integer", $obj_id),
++                "usr_id" => array("integer", $usr_id)
++            ),
++            array(
++                "ts" => array("timestamp", $ts)
++            )
++        );
+     }
+ 
+     /**
+@@ -560,6 +675,46 @@ class ilChangeEvent
+         int $obj_id,
+         int $usr_id
+     ): array {
++        global $DIC;
++
++        $ilDB = $DIC['ilDB'];
++        $q = "SELECT ts " .
++            "FROM catch_write_events " .
++            "WHERE obj_id=" . $ilDB->quote($obj_id, 'integer') . " " .
++            "AND usr_id=" . $ilDB->quote($usr_id, 'integer');
++        $r = $ilDB->query($q);
++        $catchup = null;
++        while ($row = $r->fetchRow(ilDBConstants::FETCHMODE_ASSOC)) {
++            $catchup = $row['ts'];
++        }
++
++        if ($catchup == null) {
++            $query = sprintf(
++                'SELECT * FROM write_event ' .
++                'WHERE obj_id = %s ' .
++                'AND usr_id <> %s ' .
++                'ORDER BY ts DESC',
++                $ilDB->quote($obj_id, 'integer'),
++                $ilDB->quote($usr_id, 'integer')
++            );
++            $res = $ilDB->query($query);
++        } else {
++            $query = sprintf(
++                'SELECT * FROM write_event ' .
++                'WHERE obj_id = %s ' .
++                'AND usr_id <> %s ' .
++                'AND ts >= %s ' .
++                'ORDER BY ts DESC',
++                $ilDB->quote($obj_id, 'integer'),
++                $ilDB->quote($usr_id, 'integer'),
++                $ilDB->quote($catchup, 'timestamp')
++            );
++            $res = $ilDB->query($query);
++        }
++        $events = array();
++        while ($row = $ilDB->fetchAssoc($res)) {
++            $events[] = $row;
++        }
+         return [];
+     }
+ 
+@@ -578,7 +733,53 @@ class ilChangeEvent
+      */
+     public static function _lookupChangeState(int $obj_id, int $usr_id): int
+     {
+-        return 0;
++        global $DIC;
++
++        $ilDB = $DIC['ilDB'];
++
++        $q = "SELECT ts " .
++            "FROM catch_write_events " .
++            "WHERE obj_id=" . $ilDB->quote($obj_id, 'integer') . " " .
++            "AND usr_id=" . $ilDB->quote($usr_id, 'integer');
++        $r = $ilDB->query($q);
++        $catchup = null;
++        while ($row = $r->fetchRow(ilDBConstants::FETCHMODE_ASSOC)) {
++            $catchup = $row['ts'];
++        }
++
++        if ($catchup == null) {
++            $ilDB->setLimit(1);
++            $query = sprintf(
++                'SELECT * FROM write_event ' .
++                'WHERE obj_id = %s ' .
++                'AND usr_id <> %s ',
++                $ilDB->quote($obj_id, 'integer'),
++                $ilDB->quote($usr_id, 'integer')
++            );
++            $res = $ilDB->query($query);
++        } else {
++            $ilDB->setLimit(1);
++            $query = sprintf(
++                'SELECT * FROM write_event ' .
++                'WHERE obj_id = %s ' .
++                'AND usr_id <> %s ' .
++                'AND ts > %s ',
++                $ilDB->quote($obj_id, 'integer'),
++                $ilDB->quote($usr_id, 'integer'),
++                $ilDB->quote($catchup, 'timestamp')
++            );
++            $res = $ilDB->query($query);
++        }
++
++        $numRows = $res->numRows();
++        if ($numRows > 0) {
++            $row = $ilDB->fetchAssoc($res);
++            // if we have write events, and user never catched one, report as new (1)
++            // if we have write events, and user catched an old write event, report as changed (2)
++            return ($catchup == null) ? 1 : 2;
++        } else {
++            return 0;
++        }
+     }
+ 
+     /**

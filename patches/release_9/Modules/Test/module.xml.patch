@@ -1,17 +1,14 @@
 diff --git a/Modules/Test/module.xml b/Modules/Test/module.xml
-index 043144c909..c8f12df6cb 100644
+index 71ce93bc0c..ca21307eba 100644
 --- a/Modules/Test/module.xml
 +++ b/Modules/Test/module.xml
-@@ -30,6 +30,12 @@
- 			<parent id="wfld">wfld</parent>
- 		</object>
- 	</objects>
-+	<events>
+@@ -45,5 +45,9 @@
+ 	</copage>
+ 	<events>
+ 		<event type="listen" id="Services/Skill" />
 +		<event type="raise" id="finishTestPass" />
 +		<event type="raise" id="resumeTestPass" />
 +		<event type="raise" id="startTestPass" />
 +		<event type="raise" id="suspendTestPass" />
-+	</events>
- 	<crons>
- 		<cron id="finish_unfinished_passes" class="ilCronFinishUnfinishedTestPasses" />
- 	</crons>
+ 	</events>
+ </module>

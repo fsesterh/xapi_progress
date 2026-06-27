@@ -1,8 +1,8 @@
 diff --git a/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php b/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php
-index cad2ab3aad..c7a10b85ba 100755
+index 776f1be201..dec7f8fa47 100755
 --- a/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php
 +++ b/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php
-@@ -207,6 +207,26 @@ abstract class ilTestPlayerAbstractGUI extends ilTestServiceGUI
+@@ -170,6 +170,26 @@ abstract class ilTestPlayerAbstractGUI extends ilTestServiceGUI
  
      public function suspendTestCmd()
      {
@@ -26,14 +26,14 @@ index cad2ab3aad..c7a10b85ba 100755
 +        );
 +        /** @package EOF XapiProgress */
 +
-         $this->ctrl->redirectByClass("ilobjtestgui", "infoScreen");
+         $this->ctrl->redirectByClass(ilTestScreenGUI::class, ilTestScreenGUI::DEFAULT_CMD);
      }
  
-@@ -850,6 +870,25 @@ abstract class ilTestPlayerAbstractGUI extends ilTestServiceGUI
+@@ -721,6 +741,24 @@ abstract class ilTestPlayerAbstractGUI extends ilTestServiceGUI
+     protected function performTestPassFinishedTasks(): void
      {
-         $finishTasks = new ilTestPassFinishTasks($this->testSession->getActiveId(), $this->object->getId());
-         $finishTasks->performFinishTasks($this->processLocker);
-+
+         (new ilTestPassFinishTasks($this->test_session, $this->object))->performFinishTasks($this->processLocker);
++		
 +        /**
 +         * @author Internetlehrer-GmbH
 +         * @package XapiProgress
@@ -51,7 +51,6 @@ index cad2ab3aad..c7a10b85ba 100755
 +            ]
 +        );
 +        /** @package EOF XapiProgress */
-+
-     }
  
-     protected function afterTestPassFinishedCmd()
+         $this->sendNewPassFinishedNotificationEmailIfActivated(
+             $this->test_session->getActiveId(),

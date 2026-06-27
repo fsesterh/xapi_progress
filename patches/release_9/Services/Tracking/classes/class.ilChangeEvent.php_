@@ -1,7 +1,22 @@
 <?php
 
+/**
+ * This file is part of ILIAS, a powerful learning management system
+ * published by ILIAS open source e-Learning e.V.
+ *
+ * ILIAS is licensed with the GPL-3.0,
+ * see https://www.gnu.org/licenses/gpl-3.0.en.html
+ * You should have received a copy of said license along with the
+ * source code, too.
+ *
+ * If this is not the case or you just want to try ILIAS, you'll find
+ * us at:
+ * https://www.ilias.de
+ * https://github.com/ILIAS-eLearning
+ *
+ *********************************************************************/
+
 declare(strict_types=0);
-/* Copyright (c) 1998-2010 ILIAS open source, Extended GPL, see docs/LICENSE */
 
 /**
  * Class ilChangeEvent tracks change events on repository objects.
@@ -133,7 +148,7 @@ class ilChangeEvent
                 "integer"
             ) . ", ";
             $read_count_init = max(1, (int) $a_ext_rc);
-            $read_count_diff = max(1, (int) $a_ext_rc) - $row->read_count;
+            $read_count_diff = max(1, (int) $a_ext_rc) - (int) ($row?->read_count ?? 0);
         } else {
             $read_count = 'read_count = read_count + 1, ';
             $read_count_init = 1;
@@ -329,7 +344,6 @@ class ilChangeEvent
                             /** @package EOF XapiProgress */
 
                         } else {
-
                             // #10407
                             $ilDB->replace(
                                 'read_event',
@@ -469,7 +483,6 @@ class ilChangeEvent
 
             $ilAtomQuery->addQueryCallable(
                 function (ilDBInterface $ilDB) use ($a_now, $a_minimum, &$ret) {
-
                     // if other process was transferring, we had to wait for the lock and
                     // the source table should now have less than minimum/needed entries
                     $set = $ilDB->query(
@@ -513,7 +526,6 @@ class ilChangeEvent
 
                 $ilAtomQuery->addQueryCallable(
                     function (ilDBInterface $ilDB) use ($a_now, $a_minimum) {
-
                         // process log data (timestamp is not needed anymore)
                         $sql = "SELECT obj_id, obj_type, yyyy, mm, dd, hh, SUM(read_count) AS read_count," .
                             " SUM(childs_read_count) AS childs_read_count, SUM(spent_seconds) AS spent_seconds," .
@@ -609,6 +621,10 @@ class ilChangeEvent
      * @param $usr_id    int The user.
      * @param $timestamp string|null timestamp.
      * @return void
+     *
+     * This method was only used to write to catch_write_events,
+     * but the methods reading out that table are not used anywhere.
+     * @deprecated, will be removed with ILIAS 11
      */
     public static function _catchupWriteEvents(
         int $obj_id,
@@ -650,6 +666,10 @@ class ilChangeEvent
      * @param $obj_id int The object
      * @param $usr_id int The user who is interested into these events.
      * @return array with rows from table write_event
+     *
+     * This method is unused, so the table it read from was
+     * removed for performance reasons.
+     * @deprecated, will be removed with ILIAS 11
      */
     public static function _lookupUncaughtWriteEvents(
         int $obj_id,
@@ -695,7 +715,7 @@ class ilChangeEvent
         while ($row = $ilDB->fetchAssoc($res)) {
             $events[] = $row;
         }
-        return $events;
+        return [];
     }
 
     /**
@@ -706,6 +726,10 @@ class ilChangeEvent
      * @return int 0 = object is unchanged,
      *                1 = object is new,
      *                2 = object has changed
+     *
+     * This method is unused, so the table it read from was
+     * removed for performance reasons.
+     * @deprecated, will be removed with ILIAS 11
      */
     public static function _lookupChangeState(int $obj_id, int $usr_id): int
     {
@@ -754,7 +778,7 @@ class ilChangeEvent
             // if we have write events, and user catched an old write event, report as changed (2)
             return ($catchup == null) ? 1 : 2;
         } else {
-            return 0; // user catched all write events, report as unchanged (0)
+            return 0;
         }
     }
 
@@ -987,5 +1011,27 @@ class ilChangeEvent
             $res[] = (int) $row["usr_id"];
         }
         return $res;
+    }
+
+    /**
+     * _updateAccessForScormOfflinePlayer
+     * needed to synchronize last_access and first_access when learning modul is used offline
+     * called in ./Modules/ScormAicc/classes/class.ilSCORMOfflineMode.php
+     */
+    public static function _updateAccessForScormOfflinePlayer(
+        int $obj_id,
+        int $usr_id,
+        int $i_last_access,
+        string $t_first_access
+    ): bool {
+        global $DIC;
+
+        $ilDB = $DIC->database();
+        $res = $ilDB->queryF(
+            'UPDATE read_event SET first_access=%s, last_access = %s WHERE obj_id=%s AND usr_id=%s',
+            array('timestamp', 'integer', 'integer', 'integer'),
+            array($t_first_access, $i_last_access, $obj_id, $usr_id)
+        );
+        return true;
     }
 }

@@ -10,7 +10,7 @@
 		</object>
 	</objects>
 	<events>		
-		<event type="raise" id="updateStatus" />
+		<event type="raise" id="updateStatus" />	
 		<event type="raise" id="readCounterChange" />
 		<event type="raise" id="afterChangeEvent" />
 		<event type="listen" id="Services/Object" />

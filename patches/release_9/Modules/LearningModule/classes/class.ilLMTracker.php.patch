@@ -1,8 +1,8 @@
 diff --git a/Modules/LearningModule/classes/class.ilLMTracker.php b/Modules/LearningModule/classes/class.ilLMTracker.php
-index ee4733ca38..f62253afc6 100644
+index e342275ba1..56d7147042 100644
 --- a/Modules/LearningModule/classes/class.ilLMTracker.php
 +++ b/Modules/LearningModule/classes/class.ilLMTracker.php
-@@ -209,6 +209,32 @@ class ilLMTracker
+@@ -213,6 +213,32 @@ class ilLMTracker
              " WHERE obj_id = " . $ilDB->quote($a_page_id, "integer") .
              " AND usr_id = " . $ilDB->quote($this->user_id, "integer"));
  
