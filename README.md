@@ -51,7 +51,7 @@ Zur Installation können Sie folgende Befehle auf der Kommandozeile ausführen:
 ```
 mkdir -p /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
 cd /[ILIAS_DOC_ROOT]/Customizing/global/plugins/Services/UIComponent/UserInterfaceHook
-git clone -b release_8 --single-branch https://github.com/VerDatAs/XapiProgress.git XapiProgress
+git clone -b release_9 --single-branch https://github.com/VerDatAs/XapiProgress.git XapiProgress
 cd [ILIAS_DOC_ROOT]
 composer dump-autoload
 php setup/setup.php update
@@ -76,23 +76,23 @@ Auf der Kommandozeile (Git-Bash), können Sie nachfolgende Befehle ausführen:
 
 ### Services/Tracking
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Services/Tracking/service.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Services/Tracking/service.xml.patch`
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Services/Tracking/classes/class.ilChangeEvent.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Services/Tracking/classes/class.ilChangeEvent.php.patch`
 
 ### Modules/LearningModule
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/LearningModule/module.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Modules/LearningModule/module.xml.patch`
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/LearningModule/classes/class.ilLMTracker.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Modules/LearningModule/classes/class.ilLMTracker.php.patch`
 
 ### Modules/Test
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/module.xml.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Modules/Test/module.xml.patch`
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestOutputGUI.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Modules/Test/classes/class.ilTestOutputGUI.php.patch`
 
-`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_8/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php.patch`
+`git apply Customizing/global/plugins/Services/UIComponent/UserInterfaceHook/XapiProgress/patches/release_9/Modules/Test/classes/class.ilTestPlayerAbstractGUI.php.patch`
 
 If git apply is ending with an error maybe this helps:
 `git apply --ignore-space-change Customizing/...`

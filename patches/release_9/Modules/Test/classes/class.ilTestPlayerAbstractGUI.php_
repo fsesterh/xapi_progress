@@ -741,7 +741,7 @@ abstract class ilTestPlayerAbstractGUI extends ilTestServiceGUI
     protected function performTestPassFinishedTasks(): void
     {
         (new ilTestPassFinishTasks($this->test_session, $this->object))->performFinishTasks($this->processLocker);
-		
+
         /**
          * @author Internetlehrer-GmbH
          * @package XapiProgress
