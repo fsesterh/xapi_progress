@@ -20,15 +20,14 @@
 * ILIAS 9
 * POLARIS 1.2.x
 
-<a name="installation-on-linux"></a>
 # Installation
 
-<a name="ilias"></a>
+<a name="installation-ilias"></a>
 ## ILIAS
 
 For detailled installation instructions of ILIAS see: [ILIAS Installation](https://github.com/ILIAS-eLearning/ILIAS/blob/release_11/docs/configuration/install.md).
 
-<a name="polaris"></a>
+<a name="installation-polaris"></a>
 ## POLARIS
 
 For installation instructions of POLARIS see: [POLARIS Documentation](https://git.rwth-aachen.de/polaris/rights-engine/-/blob/main/README.md?ref_type=heads).
