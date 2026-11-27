@@ -1,7 +1,5 @@
 # XapiProgress Plugin
 
-[TOC]
-
 ## About
 
 Das XapiProgress-Plugin sendet Daten an einen LRS (Learning Record Store). Ausgangspunkte können Daten aus (optional erweiterten) ILIAS-Events und Daten aus der Nutzung von (auch über den Seiten-Editor) eingebundenen H5P-Objekten sein.
