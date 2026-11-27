@@ -1,0 +1,86 @@
+{
+  "id": "ILIAS-Test",
+  "name": "ILIAS-Test",
+  "description": "This is a sample schema version to kickstart your tests with ILIAS and POLARIS. It it not intended for use in any production environment. Note: you MUST change the ID for your ILIAS installation if your want to send statements for anonymous actors. See 'anonymousActorNames' below.",
+  "useStaticAnonymization": true,
+  "anonymousActorNames": [
+    "(?:mailto:)?[0-9A-z]+@20a27720-3338-4b46-8b3f-669d61110a30\\.ilias"
+  ],
+  "verbs": [
+    {
+      "id": "http://adlnet.gov/expapi/verbs/launched",
+      "label": "launched",
+      "description": "You have launched a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/answered",
+      "label": "answered",
+      "description": "You have answered a question.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/passed",
+      "label": "passed",
+      "description": "You have passed a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/failed",
+      "label": "failed",
+      "description": "You failed a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    }
+  ],
+  "essentialVerbs": [
+    {
+      "id": "http://adlnet.gov/expapi/verbs/completed",
+      "label": "completed",
+      "description": "You completed a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/answered",
+      "label": "answered",
+      "description": "You have answered a question.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/experienced",
+      "label": "experienced",
+      "description": "You have experienced a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/attempted",
+      "label": "attempted",
+      "description": "You attempted a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    },
+    {
+      "id": "http://adlnet.gov/expapi/verbs/progressed",
+      "label": "progressed",
+      "description": "You progressed a test or learning module.",
+      "defaultConsent": true,
+      "objects": [],
+      "allowAnonymizedCollection": false
+    }
+  ],
+  "additionalLrs": []
+}
