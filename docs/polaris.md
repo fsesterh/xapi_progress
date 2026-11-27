@@ -55,6 +55,6 @@ We have tested the transfer of xAPI statements from ILIAS to POLARIS with 2 main
 
 ### POLARIS Provider Schema
 
-A basic provider schema for an ILIAS installation is provided. See [ILIAS Provider Schema Example](./docs/polaris_ilias_schema_example.json).
+A basic provider schema for an ILIAS installation is provided. See [ILIAS Provider Schema Example](./polaris_ilias_schema_example.json).
 
 NOTE: This schema is not meant to be used in ANY production environment. It is to be used for testing purposes only. You MUST CHANGE the ILIAS system id (see anonymousActorNames) in the schema to fit your ILIAS installation.
